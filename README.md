@@ -2,7 +2,7 @@
 
 **A pixel-art and animation workbench in one HTML file.** Draw sprites, build frame-by-frame animations, or start from an editable procedural recipe. Your artwork stays in your browser. No installation, account, external library or API key is required.
 
-[Open the editor](https://generalgroovy.github.io/sprites/) · [User guide](docs/GUIDE.md) · [Development & tests](docs/DEVELOPMENT.md)
+[Open the editor](https://generalgroovy.web.app/play/sprites/) · [User guide](docs/GUIDE.md) · [Development & tests](docs/DEVELOPMENT.md)
 
 ## Make your first animation
 
@@ -49,7 +49,7 @@ Layer settings are shared across frames, so changing a layer’s visibility affe
 
 Open `index.html` directly, or serve this folder with `python -m http.server 8000`. No build command is needed.
 
-For the editor link above, enable **Settings → Pages → Deploy from a branch → main → /(root)** in this repository. Keep `.nojekyll` in the root. Deployment settings are separate from the editor code.
+To publish a separate copy on GitHub Pages, enable **Settings → Pages → Deploy from a branch → main → /(root)** in this repository. Keep `.nojekyll` in the root. Deployment settings are separate from the editor code.
 
 Canvas sizes are **1–256 pixels per side**, with a **16 MB raw-pixel budget**, up to **128 frames** and **16 layers**. Animated image imports become one still; use a sprite sheet or saved project for a timeline. [Details and troubleshooting](docs/GUIDE.md#troubleshooting-and-limits).
 
