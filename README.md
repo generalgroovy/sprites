@@ -12,6 +12,20 @@
 
 **Find an action** (`Ctrl/Cmd+K`) searches tools, panels, timing, imports and exports. The **?** help button explains the workflow and shortcuts inside the editor. On narrow screens, use **Panels** for colors, layers and generators.
 
+## Architecture and design
+
+The editor keeps the artwork separate from the canvas used to display it. All three stages live in [index.html](index.html), so a downloaded copy can run without a build step.
+
+| Stage | What happens |
+| --- | --- |
+| Edit | `blankFrame()` allocates an RGBA pixel buffer for each layer ID. `cel()` selects the buffer for one frame and layer. A drawing tool can change those pixels while leaving the other frames intact. |
+| Preview | `composite()` blends visible layers into a canvas and caches it by frame and revision. `invalidate()` advances the revision and requests a redraw after an edit. |
+| Save or export | `serializeProject()` encodes the separate buffers for later editing. `scaledComposite()` produces the flattened pixels used by image and animation exports. |
+
+Layer settings are shared across frames, so changing a layer’s visibility affects the entire animation. Undo uses project snapshots to cover both pixel edits and structural changes. Copying pixel buffers costs memory, which is why `trimHistory()` checks both snapshot count and byte usage.
+
+[Editor guide](docs/GUIDE.md) · [Regression tests](tests/regression.py)
+
 ## What is where?
 
 | Area | Use it for |
