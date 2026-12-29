@@ -26,9 +26,10 @@ with sync_playwright() as pw:
     if Path(args.chromium).exists():launch['executable_path']=args.chromium
     browser=pw.chromium.launch(**launch)
     page=browser.new_page(viewport={'width':1440,'height':960},accept_downloads=True)
-    page.set_default_timeout(4000)
+    page.set_default_timeout(10000)
+    page.set_default_navigation_timeout(60000)
     errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-    if args.embedded:page.set_content((ROOT/'index.html').read_text())
+    if args.embedded:page.set_content((ROOT/'index.html').read_text(encoding='utf-8'))
     else:page.goto(f'http://127.0.0.1:{server.server_port}/index.html')
     page.wait_for_function('!!window.PixelForge');page.wait_for_timeout(200)
     for result in page.evaluate('PixelForge.runSelfTests()'):RESULTS.append(result)

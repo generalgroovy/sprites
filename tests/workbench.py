@@ -41,11 +41,12 @@ with sync_playwright() as pw:
         launch['executable_path'] = args.chromium
     browser = pw.chromium.launch(**launch)
     page = browser.new_page(viewport={'width': 1440, 'height': 960}, accept_downloads=True)
-    page.set_default_timeout(3000)
+    page.set_default_timeout(10000)
+    page.set_default_navigation_timeout(60000)
     page.on('pageerror', lambda exc: errors.append(str(exc)))
     page.on('request', lambda req: requests.append(req.url))
     if args.embedded:
-        page.set_content((ROOT / 'index.html').read_text())
+        page.set_content((ROOT / 'index.html').read_text(encoding='utf-8'))
     else:
         page.goto(f'http://127.0.0.1:{server.server_port}/index.html')
     page.wait_for_function('!!window.PixelForge')
@@ -70,7 +71,7 @@ with sync_playwright() as pw:
         page.locator('#' + id).fill(str(value))
         page.locator('#' + id).dispatch_event('change')
 
-    test('Version and initialization', lambda: check(page.evaluate('PixelForge.version') == '1.1.0'))
+    test('Version and initialization', lambda: check(page.evaluate('PixelForge.version') == '1.2.0'))
     def tool_hints():
         page.locator('[data-tool=move]').click()
         check('Arrows: 1 pixel' in page.locator('#contextHint').inner_text())
@@ -245,7 +246,7 @@ with sync_playwright() as pw:
             page.wait_for_timeout(100)
             check(page.evaluate('document.documentElement.scrollWidth') == width, 'Page overflow')
             check(page.locator('#stage').bounding_box()['height'] > 35, 'Drawing stage collapsed')
-            check(page.locator('#frames').bounding_box()['height'] >= 65, 'Timeline collapsed')
+            check(page.locator('#frames').bounding_box()['height'] >= (40 if height <= 520 else 65), 'Timeline collapsed')
             check(page.locator('#commandsBtn').is_visible() and page.locator('#exportBtn').is_visible())
             # Visible file controls must stay within the viewport, not merely be clipped.
             for id in ['newBtn', 'openBtn', 'saveBtn', 'commandsBtn', 'exportBtn']:

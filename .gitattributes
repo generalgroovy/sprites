@@ -1,0 +1,4 @@
+index.html text eol=lf
+SHA256SUMS.txt text eol=lf
+*.py text eol=lf
+*.md text eol=lf
