@@ -836,6 +836,12 @@ kbd {
   height: 35px;
   image-rendering: pixelated;
 }
+.generator-grid .generator-card[data-recipe='impact'] {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  height: 44px;
+  gap: 8px;
+}
 .generator-card[aria-pressed='true'] {
   background: #3a3122;
 }
@@ -4078,8 +4084,11 @@ dialog::backdrop {
             <span class="badge">SEEDED / LOCAL</span>
           </div>
           <div id="generatorGrid" class="generator-grid"></div>
+          <label class="field" id="impactField" hidden style="margin-bottom:10px">Element
+            <select id="genElement"></select>
+          </label>
           <div class="fieldgrid">
-            <label class="field">Primary<input type="color" id="genPrimary" value="#69d9b3" /></label><label class="field">Accent<input type="color" id="genAccent" value="#c9f5e6" /></label><label class="field">Frames<input type="number" id="genFrames" min="1" max="64" value="8" /></label><label class="field">Seed
+            <label class="field">Primary<input type="color" id="genPrimary" value="#69d9b3" /></label><label class="field">Accent<input type="color" id="genAccent" value="#c9f5e6" /></label><label class="field"><span id="genCountLabel">Frames</span><input type="number" id="genFrames" min="1" max="64" value="8" /></label><label class="field">Seed
               <div class="row">
                 <input type="number" id="genSeed" min="0" max="999999" value="42" /><button
                   id="genRandomBtn"
@@ -4102,12 +4111,10 @@ dialog::backdrop {
             <span class="icon" data-icon="spark"></span>Generate editable animation
           </button>
           <p class="tiny muted">
-            Uses your canvas size. Replaces the timeline with separate sprite, detail and shadow layers. Undo
-            restores your previous work.
+            Creates three editable layers at your canvas size. Undo restores the previous timeline.
           </p>
           <div class="note">
-            These are procedural recipes, not AI prompts. Each generates real editable pixels, with repeatable
-            seeds and looping motion. Set <strong>Frames = 1</strong> for a still sprite.
+            Use the same seed and settings to repeat a recipe. Set <strong>Frames = 1</strong> for a still sprite.
           </div>
         </div>
         <div id="adjustPanel" role="tabpanel" aria-labelledby="adjustTab" hidden>
@@ -6880,11 +6887,17 @@ dialog::backdrop {
       title: 'Windy sapling',
       description: 'Swaying clustered foliage with an independent trunk and shadow.',
     },
+    impact: {
+      name: 'Impact',
+      title: 'Elemental impact',
+      description: 'Anticipation, contact and fallout. Start at 32 × 32 with 8 frames.',
+    },
   };
   let recipe = 'crystal',
     genPreviewFrames = [],
     genPreviewIndex = -1,
-    genPreviewLast = 0;
+    genPreviewStart = 0,
+    genPreviewEnds = [];
   function seeded(seed) {
     let a = seed >>> 0 || 1;
     return () => {
@@ -6964,6 +6977,179 @@ dialog::backdrop {
     };
     return { data, pixel, rect, ellipse, poly, line, star, outline };
   }
+  // Art direction and atlas row order. Every drawing shares the same (16,16) pivot.
+  const impacts = {
+    fire: ['Fire', '#f34a21', '#ffdc56'],
+    water: ['Water', '#238de3', '#98fcff'],
+    air: ['Air', '#82ad43', '#e1ff9d'],
+    earth: ['Earth', '#b36338', '#ffc87c'],
+    light: ['Light', '#ffb521', '#fffcb6'],
+    dark: ['Dark', '#833fd2', '#f0a6ff'],
+  };
+  const impactHolds = [60, 60, 70, 80, 80, 70, 60, 60];
+  const impactPeak = (n) => Math.round(((n - 1) * 2) / 7);
+  function impactKey(i, n) {
+    const peak = impactPeak(n);
+    if (i === peak) return 2;
+    return i < peak ? (2 * i) / peak : 2 + (5 * (i - peak)) / (n - 1 - peak);
+  }
+  function drawImpact(i, n, opts, ring, shape, sparks) {
+    // Sample a single hit, including the final debris. A still catches the peak.
+    const element = opts.element || 'fire',
+      key = impactKey(i, n),
+      phase = Math.min(1, key / 2),
+      decay = Math.max(0, (key - 2) / 5),
+      spread = 0.655 + opts.motion * 0.003,
+      power = (0.25 + 0.75 * phase ** 2) * (1 - decay ** 1.5),
+      radius = spread * (3 + 8 * phase + 4 * (1 - (1 - decay) ** 2)),
+      rand = seeded(opts.seed),
+      base = opts.primary,
+      glow = opts.accent,
+      white = shade(glow, 0.78),
+      ink = shade(base, -0.73),
+      shadow = shade(base, -0.4),
+      tau = 2 * Math.PI;
+    const point = (angle, r, ratio = 1) => [16 + r * Math.cos(angle), 16 + ratio * r * Math.sin(angle)];
+    function arc(start, length, r, ratio, color) {
+      for (let j = 0; j < length; j += 0.045) ring.pixel(...point(start + j, r, ratio), color);
+    }
+    // Fractured wave on the ground, always behind the main drawing.
+    if (['fire', 'earth', 'water'].includes(element) && decay < 0.94) {
+      for (let k = 0; k < 4; k++) {
+        const start = (k * tau) / 4 + key * 0.07,
+          length = 1.36 - decay;
+        arc(start, length, radius, 0.53, shadow);
+        arc(start, length, radius - 1, 0.53, base);
+        arc(start, length * 0.52, radius - 1, 0.53, glow);
+      }
+    }
+    if (element === 'fire') {
+      // Narrow tongues lift free of the impact and bend into the next pose.
+      for (let k = -2; k <= 2; k++) {
+        const x = 16 + k * radius * 0.31;
+        const y = 16 + phase * (Math.abs(k) * 2 - 2) - 8 * decay;
+        const height = power * spread * (10.4 + 2 * rand() - Math.abs(k) * 1.9);
+        const width = 2.6 * power;
+        const bend = Math.sin(key * 1.2 + k) * 2.4 * power;
+        if (height > 0.5) {
+          shape.poly(
+            [
+              [x - width, y + width],
+              [x - width - bend * 0.38, y - height / 2],
+              [x + bend, y - height],
+              [x + width - bend * 0.38, y - height * 0.48],
+              [x + width, y + width],
+            ],
+            base
+          );
+          shape.poly(
+            [
+              [x - width * 0.64, y + width],
+              [x - bend * 0.52, y - height * 0.62],
+              [x + width * 0.64, y + width],
+            ],
+            glow
+          );
+          shape.line(x, y + width, x - bend * 0.3, y - height * 0.22, white);
+        }
+      }
+    } else if (element === 'water') {
+      // A paired crest curls away from the contact. Gravity wins as it breaks.
+      for (const side of [-1, 1]) {
+        const lift = (9 + rand() * 2) * phase * spread;
+        for (let j = 0; j <= 24 && power > 0.1; j++) {
+          const t = j / 24;
+          if (decay > 0.43 && t < decay - 0.3) continue;
+          const x = 16 + side * (0.26 + 0.7 * t) * radius;
+          const y = 16 + 4 * phase + 7 * decay ** 2 - lift * Math.sin(t * 2.35);
+          const w = (t > 0.83 ? 2.1 : 2.4 - 1.3 * t) * power;
+          shape.ellipse(x, y, w, w + 0.6, base);
+          shape.pixel(x, y - w, glow);
+          if (t > 0.75) shape.pixel(x, y - w + 1, white);
+        }
+        const crest = 16 - lift + 6 * decay ** 2;
+        if (power > 0) shape.ellipse(16 + side * radius * 0.6, crest, 1.4 * power, 1.7 * power, glow);
+        if (power > 0.35) {
+          shape.line(
+            16 + side * radius * 0.42,
+            16 + 7 * decay ** 2,
+            16 + side * radius * 0.76,
+            crest + 5,
+            glow
+          );
+        }
+      }
+    } else if (element === 'earth') {
+      for (let k = -2; k <= 2; k++) {
+        const x = 16 + k * radius * 0.35,
+          y = 16 + Math.abs(k) * phase * 2 + decay * 5;
+        const h = (13 - Math.abs(k) * 2 + rand() * 1.5) * power * spread,
+          w = 3.3 * power;
+        if (h < 1) continue;
+        const tip = [x + k * w * 0.6, y - h],
+          left = [x - w, y - h * 0.45],
+          right = [x + w, y - h * 0.42];
+        shape.poly([tip, right, [x + w, y + 2], [x - w, y + 2], left], shadow);
+        shape.poly([tip, left, [x - w, y + 1], [x, y]], base);
+        shape.poly([tip, left, [x, y - h * 0.54]], glow);
+        shape.line(...left, ...tip, white);
+      }
+    } else if (element === 'light') {
+      for (let k = 0; k < 8; k++) {
+        const a = (k * tau) / 8;
+        if (power > 0.35) arc(a + 0.23, power * 0.36, radius * 0.78, 1, glow);
+        const r = (k % 2 ? 10 : k % 4 ? 15 : 14) * power * spread;
+        if (r < 1) continue;
+        const root = radius * 0.26;
+        shape.poly([point(a - 0.58, root), point(a, r), point(a + 0.58, root)], base);
+        shape.line(...point(a, root), ...point(a, r * 0.89), glow);
+        shape.line(...point(a, root), ...point(a, r * 0.64), white);
+      }
+    } else {
+      // Three curling blades sweep outwards in Air, inwards in Dark.
+      const dark = element === 'dark',
+        r = dark ? (1 - decay) * radius : radius;
+      const angle = key * (dark ? -0.53 : 0.52);
+      if (dark && power > 0.1) {
+        ring.ellipse(16, 16, 6 * power, 6 * power, ink);
+        arc(angle, tau, 5 * power, 1, glow);
+      }
+      for (let k = 0; k < 3; k++) {
+        const a = angle + (k * tau) / 3;
+        if (!dark && power > 0.35) arc(a + 0.75, power * 0.8, r + 0.5, 1, glow);
+        for (let j = 0; j < power * 2.52; j += 0.043) {
+          const angle = a + (dark ? -j : j),
+            rr = r * (1 - j * 0.25);
+          const w = Math.max(0.52, (1.1 + Math.sin(j * 2)) * power);
+          shape.ellipse(...point(angle, rr), w, w, base);
+          shape.pixel(...point(angle, rr - w * 0.58), j < 1.3 ? glow : white);
+        }
+      }
+    }
+    shape.outline(ink);
+    // Reuse the same seeded particle paths. The last pose holds a few flecks.
+    for (let k = 0; k < 9; k++) {
+      const a = ((k + rand() * 0.67) * tau) / 9;
+      const d = 0.75 + rand() * 0.19;
+      if (decay > 0.6 && k % 3 && decay > d) continue;
+      const [x, y] = point(a, radius * d * (element === 'dark' ? 1 - decay * 0.85 : 1));
+      const size = power > 0.5 && k % 2 === 0 ? 1 : 0;
+      if (element === 'earth') sparks.rect(x, y, 1 + size, 1 + size, base);
+      else if (element === 'water' && size) sparks.ellipse(x, y, 1, 1.35, base);
+      else sparks.star(x, y, size, glow);
+      sparks.pixel(x, y, k % 2 ? glow : white);
+    }
+    // Keep one transparent pixel on every edge, even at the widest spread.
+    for (const { data } of [ring, shape, sparks]) {
+      const stride = 32 * 4;
+      data.fill(0, 0, stride);
+      data.fill(0, -stride);
+      for (let y = 1; y < 31; y++) {
+        data.fill(0, y * stride, y * stride + 4);
+        data.fill(0, (y + 1) * stride - 4, (y + 1) * stride);
+      }
+    }
+  }
   function recipeFrame(kind, index, count, options, width = 32, height = 32) {
     const a = options.primary,
       b = options.accent,
@@ -6978,7 +7164,9 @@ dialog::backdrop {
       fx = painter();
     const bob = Math.round(Math.sin(phase) * 1.7 * m),
       seedTilt = rand() > 0.5 ? 1 : -1;
-    if (kind === 'crystal') {
+    if (kind === 'impact') {
+      drawImpact(index, count, options, sh, body, fx);
+    } else if (kind === 'crystal') {
       sh.ellipse(16, 29, 7.5 + Math.sin(phase) * m, 1.5, [10, 18, 29, 100]);
       const pts = [
         [16, 4 + bob],
@@ -7219,6 +7407,7 @@ dialog::backdrop {
   }
   function generatorOptions() {
     return {
+      element: $('genElement').value,
       primary: $('genPrimary').value,
       accent: $('genAccent').value,
       seed: int($('genSeed').value, 0, 999999),
@@ -7231,7 +7420,45 @@ dialog::backdrop {
     for (const a of arrays) g.drawImage(imageCanvas(a, w, h), 0, 0);
     return c;
   }
-  function generateProject(kind, n, opts, w = 32, h = 32) {
+  function generateProject(kind, n, opts = {}, w = 32, h = 32) {
+    if (kind === 'impact') {
+      const all = opts.element === 'all';
+      const elements = all ? Object.keys(impacts) : [opts.element ?? 'fire'];
+      budget(w, h, elements.length * n, 3);
+      const p = blankProject(w, h, 'Elemental impact');
+      p.layers = [newLayer('Wave'), newLayer('Impact'), newLayer('Sparks')];
+      p.frames = [];
+      p.loop = 'once';
+      p.palette = [];
+      for (const element of elements) {
+        if (!Object.hasOwn(impacts, element)) throw Error('Unknown impact element.');
+        const [name, primary, accent] = impacts[element];
+        const settings = {
+          element,
+          seed: int(opts.seed, 0, 999999, 42),
+          motion: int(opts.motion, 0, 100, 65),
+          primary: all || !hexOK(opts.primary) ? primary : opts.primary,
+          accent: all || !hexOK(opts.accent) ? accent : opts.accent,
+        };
+        p.palette.push(
+          settings.primary,
+          settings.accent,
+          shade(settings.primary, -0.73),
+          shade(settings.primary, -0.4),
+          shade(settings.accent, 0.78)
+        );
+        p.clips.push({ name, from: p.frames.length, to: p.frames.length + n - 1 });
+        for (let i = 0; i < n; i++) {
+          const arrays = recipeFrame(kind, i, n, settings, w, h);
+          const frame = blankFrame(p, impactHolds[Math.round(impactKey(i, n))]);
+          frame.name = name + ' ' + String(i + 1).padStart(2, '0');
+          p.layers.forEach((layer, j) => (frame.cels[layer.id] = arrays[j]));
+          p.frames.push(frame);
+        }
+      }
+      p.palette = [...new Set(p.palette)];
+      return p;
+    }
     budget(w, h, n, 3);
     const p = blankProject(w, h, recipes[kind].title);
     p.layers = [newLayer('Shadow'), newLayer(recipes[kind].name), newLayer('Details')];
@@ -7257,18 +7484,42 @@ dialog::backdrop {
   }
   function updateGeneratorPreview() {
     const opts = generatorOptions(),
-      n = int($('genFrames').value, 1, 64);
-    genPreviewFrames = Array.from({ length: n }, (_, i) => composeRecipe(recipeFrame(recipe, i, n, opts)));
+      impact = recipe === 'impact',
+      all = impact && opts.element === 'all';
+    const max = all ? Math.floor(LIMITS.frames / Object.keys(impacts).length) : 64;
+    const n = int($('genFrames').value, 1, max);
+    $('genFrames').max = max;
+    $('genCountLabel').textContent = all ? 'Frames per clip' : 'Frames';
+    $('impactField').hidden = !impact;
+    $('genPrimary').parentElement.hidden = $('genAccent').parentElement.hidden = all;
+    if (impact) {
+      const p = generateProject('impact', n, opts);
+      let end = 0;
+      genPreviewEnds = p.frames.map((f) => (end += f.duration));
+      genPreviewFrames = p.frames.map((f) => composeRecipe(p.layers.map((l) => f.cels[l.id])));
+    } else {
+      genPreviewFrames = Array.from({ length: n }, (_, i) => composeRecipe(recipeFrame(recipe, i, n, opts)));
+    }
+    genPreviewStart = performance.now();
     genPreviewIndex = -1;
     $('genName').textContent = recipes[recipe].title;
-    $('genDescription').textContent = recipes[recipe].description;
+    $('genDescription').textContent = all
+      ? `6 clips · ${n * 6} frames. Export the sheet with ${n} columns for one row per element.`
+      : recipes[recipe].description;
     $$('.generator-card').forEach((b) => b.setAttribute('aria-pressed', b.dataset.recipe === recipe));
     animateGenerator(performance.now(), true);
   }
   function animateGenerator(now, force = false) {
     if (!genPreviewFrames.length) return;
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches,
-      index = reduce ? 0 : Math.floor(now / 120) % genPreviewFrames.length;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let index = reduce ? 0 : Math.floor(now / 120) % genPreviewFrames.length;
+    if (recipe === 'impact') {
+      const cycle = genPreviewEnds.at(-1);
+      const elapsed = Math.max(0, now - genPreviewStart) % cycle;
+      index = reduce
+        ? impactPeak(int($('genFrames').value, 1, Number($('genFrames').max)))
+        : genPreviewEnds.findIndex((ms) => ms > elapsed);
+    }
     if (!force && index === genPreviewIndex) return;
     genPreviewIndex = index;
     const c = $('generatorPreview'),
@@ -7279,6 +7530,18 @@ dialog::backdrop {
   function renderRecipeGallery() {
     const grid = $('generatorGrid');
     grid.replaceChildren();
+    $('genElement').replaceChildren(
+      ...Object.entries(impacts).map(([id, [name]]) => new Option(name, id)),
+      new Option('All six · atlas', 'all')
+    );
+    $('genElement').onchange = () => {
+      const preset = impacts[$('genElement').value];
+      if (preset) {
+        $('genPrimary').value = preset[1];
+        $('genAccent').value = preset[2];
+      }
+      updateGeneratorPreview();
+    };
     for (const [key, value] of Object.entries(recipes)) {
       const b = document.createElement('button');
       b.className = 'generator-card';
@@ -7292,12 +7555,17 @@ dialog::backdrop {
         seed: 42,
         motion: 65,
       };
-      const c = composeRecipe(recipeFrame(key, 0, 8, opts));
+      if (key === 'impact') {
+        opts.primary = impacts.fire[1];
+        opts.accent = impacts.fire[2];
+      }
+      const c = composeRecipe(recipeFrame(key, key === 'impact' ? 2 : 0, 8, opts));
       const label = document.createElement('span');
-      label.textContent = value.name;
+      label.textContent = key === 'impact' ? value.title : value.name;
       b.append(c, label);
       b.onclick = () => {
         recipe = key;
+        if (key === 'impact') $('genElement').value = 'fire';
         $('genPrimary').value = opts.primary;
         $('genAccent').value = opts.accent;
         updateGeneratorPreview();
@@ -7306,11 +7574,18 @@ dialog::backdrop {
     }
   }
   function generateAction() {
-    const n = int($('genFrames').value, 1, 64),
+    const n = int($('genFrames').value, 1, Number($('genFrames').max)),
       opts = generatorOptions();
+    const count = recipe === 'impact' && opts.element === 'all' ? n * Object.keys(impacts).length : n;
+    if (Number($('genFrames').value) !== n) return fail('Choose 1–' + $('genFrames').max + ' frames.');
+    try {
+      budget(project.width, project.height, count, 3);
+    } catch (error) {
+      return fail(error.message);
+    }
     confirmAction(
       'Generate a new sprite?',
-      `Create ${n} ${recipes[recipe].name.toLowerCase()} frame(s) at ${project.width} × ${project.height}? This replaces the current timeline and layers. Save your project to retain a separate copy.`,
+      `Create ${count} ${recipes[recipe].name.toLowerCase()} frame(s) at ${project.width} × ${project.height}? This replaces the current timeline and layers. Save your project to retain a separate copy.`,
       () => {
         setProject(
           generateProject(recipe, n, opts, project.width, project.height),
@@ -8789,7 +9064,7 @@ dialog::backdrop {
       })),
       meta: {
         app: 'Pixel Forge',
-        version: '1.3',
+        version: '1.4',
         image,
         format: 'RGBA8888',
         size: { w, h },
@@ -9063,7 +9338,7 @@ dialog::backdrop {
  <details class="help-section"><summary>Which export should I use?</summary><dl class="format-guide"><dt>PNG</dt><dd>A single, crisp sprite: exports the current frame.</dd><dt>Sprite sheet</dt><dd>For games: a ZIP with PNG sheet and JSON atlas, including timing.</dd><dt>GIF</dt><dd>Easy-to-share animation. Limited colors and on/off transparency.</dd><dt>APNG</dt><dd>Animation with full color and partial transparency.</dd><dt>PNG frames</dt><dd>For another editor: a ZIP of separate frames and timing JSON.</dd></dl><p>Canvas surfaces, rulers, grid and onion skin are view-only. They never appear in exports.</p></details>
  <details class="help-section"><summary>Clips, selection, layers and precise editing</summary><p>Use <strong>Clips</strong> beside Loop to name a frame range. Space plays that range. Pick a frame outside it to return to the whole timeline. Export a clip separately or keep all ranges in the atlas.</p><p>Select (M) marks a rectangle. Copy, cut and paste affect only the active layer, using the editor’s internal clipboard. Move (V) drags a selection or the whole cel; arrows nudge one pixel, Shift+arrows ten. Ctrl+A selects all; Escape clears a selection or cancels a stroke.</p><p>Line / rectangle / ellipse: L / U / O. Shift constrains lines and shapes. Shift-click with Pencil connects to the previous point. [ and ] change brush size; + and − zoom; Ctrl+G toggles the pixel grid.</p><p>Layers share visibility, opacity and order across every frame. Cels start independent. Select frames with Shift or Ctrl/Cmd-click, or tap Frames. Link cels shares one drawing on the active layer. Chain numbers identify its first frame. Unlink detaches selected drawings. Draw on selected applies a gesture to each independent drawing once. Escape stops drawing together. Duplicate makes independent copies. Use arrows to browse layer controls, then Enter or Space to activate one. On a layer name, press F2 or double-click to rename it. Press Enter on a frame for its name and timing. Drag frames to reorder, or use “Move frame earlier/later” in Find an action. Frame hold bars compare duration with the longest frame.</p></details>
  <details class="help-section"><summary>Storage, limits and troubleshooting</summary><p>Library → Save as new keeps a named copy in this browser. Update adds a version to an existing project. Details opens previous versions, renames or moves to Trash. Opening replaces the current canvas and recovery slot. Download your work first. Trash keeps using browser space until permanent deletion.</p><p>Canvas: 1–256 pixels per side. Up to 128 frames and 16 layers, within a 16 MB pixel budget. Undo is bounded to 80 steps / about 48 MB. Large exports are capped at 32 megapixels.</p><p>Cannot draw? Show and unlock the active layer, then clear any unwanted selection. A recipe replaces the timeline; Undo restores it. Rotations stay inside the current bounds, so non-square regions can clip.</p><p>Generation is procedural, not AI. When the browser detects multiple frames, Import animation creates one editable layer with decoded holds. Stills and sprite sheets work without a native animation decoder. There is no native Aseprite/PSD import, skeletal rigging, audio or video export.</p><p>On touchscreens, use Pan and the zoom buttons; Panels opens properties. Pinch gestures are not implemented. Reduced-motion settings pause automatic recipe previews, not animations you deliberately play.</p><button type="button" id="diagnosticsBtn">Run internal checks</button></details>
- <p class="muted tiny">PIXEL FORGE 1.3 · One HTML file · No external libraries or uploads</p>`,
+ <p class="muted tiny">PIXEL FORGE 1.4 · One HTML file · No external libraries or uploads</p>`,
       '',
       null,
       true
@@ -10026,7 +10301,7 @@ dialog::backdrop {
   $('workspacePanelsBtn').onclick = toggleProperties;
 
   window.PixelForge = Object.freeze({
-    version: '1.3.0',
+    version: '1.4.0',
     limits: Object.freeze({ ...LIMITS }),
     getProject: () => serializeProject(),
     getState: () => ({

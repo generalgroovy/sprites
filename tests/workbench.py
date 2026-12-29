@@ -71,7 +71,7 @@ with sync_playwright() as pw:
         page.locator('#' + id).fill(str(value))
         page.locator('#' + id).dispatch_event('change')
 
-    test('Version and initialization', lambda: check(page.evaluate('PixelForge.version') == '1.3.0'))
+    test('Version and initialization', lambda: check(page.evaluate('PixelForge.version') == '1.4.0'))
     def tool_hints():
         page.locator('[data-tool=move]').click()
         check('Arrows: 1 pixel' in page.locator('#contextHint').inner_text())

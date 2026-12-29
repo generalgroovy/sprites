@@ -1,4 +1,16 @@
-# Pixel Forge 1.3.0 verification
+# Pixel Forge verification
+
+## 1.4.0 elemental impact
+
+On Windows with Playwright Chromium 143.0.7499.4, the [regression](../tests/regression.py), [workbench](../tests/workbench.py) and [studio](../tests/studio.py) checks passed 63/63, 32/32 and 16/16 respectively. The new recipe adds one internal determinism check and three cross-feature tests. Run `python tests/studio.py -k impact` for the focused browser checks.
+
+- Use the Generate panel, reject an oversized clip set before replacement, confirm the valid one and restore the previous project with Undo.
+- Decode a real sheet ZIP. Verify six clip ranges, eight distinct poses per clip, six distinct silhouettes at contact, nonempty contact layers, transparent cell edges and the eight individual holds.
+- Compare still, two-frame, three-frame and eight-frame contact poses. Vary the seed, palette and motion. Reject malformed or oversized sets without mutating the document.
+
+Two [command-line builds](DEVELOPMENT.md#rebuild-the-impact-atlas) of the 32 × 32 seed 42 asset matched byte for byte across the PNG, metadata and source project on this browser. The PNG SHA-256 was `7d213e4ea700d880439088677a96ebe9c78a8dc32a5c9e9380c6997dfe077e5f`. Compare decoded pixels when changing encoders. Distinct masks at full resolution do not establish that players can identify each effect during combat.
+
+## 1.3.0 baseline
 
 Tested 29 December 2026 on Windows. The development environment used Python 3.14, Playwright 1.57.0 and Pillow 12.3.0. See [reproduction instructions](DEVELOPMENT.md#verify) and [Linux CI](https://github.com/generalgroovy/sprites/actions/workflows/verify.yml).
 

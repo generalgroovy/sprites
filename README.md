@@ -20,8 +20,16 @@
 | Canvas and tools | Draw mirrored strokes, sample, fill, select, move, use shapes, zoom and compare checker, dark or paper surfaces. Rulers and onion skin stay out of exports. |
 | Motion | Select ranges or individual frames, adjust holds, reverse poses, duplicate and delete. Name overlapping clips for playback and export. |
 | Paint | Edit colors, palettes, layer order, visibility, opacity and blending. Link a drawing across frames or paint on independent poses together. |
-| Generate | Start from six seeded, reproducible recipes. Each produces editable pixel layers. |
+| Generate | Start from seven seeded recipes, including a set of six elemental impacts. Each produces editable pixel layers. |
 | Adjust | Transform pixels, change colors, resize or build a motion loop from one pose. |
+
+## Make a spell impact
+
+Open [index.html](index.html) and choose **Generate → Elemental impact**. Select one element to customize its colors, or **All six · atlas** for a set of matching effects. At 32 × 32 with eight frames each, the result is 48 editable poses. Choose **Clips** to play one effect, or export the whole sheet in eight columns.
+
+![Six rows of eight pixel poses showing rising flame, splashing water, curling wind, stone spires, a flash and an implosion](docs/impact.png)
+
+[Edit and export a clip](docs/GUIDE.md#generate-a-starting-point) · [Rebuild the game atlas](docs/DEVELOPMENT.md#rebuild-the-impact-atlas)
 
 ## Keep the right file
 
@@ -44,4 +52,4 @@ Open [index.html](index.html) directly or run `python -m http.server 8000 --bind
 
 Canvases support 1–256 pixels per side, up to 128 frames, 16 layers and 64 clips. The 16 MiB limit counts each frame and layer even for linked drawings. [Interchange limits and troubleshooting](docs/GUIDE.md#troubleshooting-and-limits)
 
-For the architecture, start with [one stroke and one animation](LEARNING.md). For version **1.3.0**, see the [browser and performance report](docs/TESTING.md).
+For the architecture, start with [one stroke and one animation](LEARNING.md). See the [verification notes](docs/TESTING.md) for the **1.4.0** impact recipe and previous browser and performance results.

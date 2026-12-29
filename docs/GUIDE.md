@@ -71,9 +71,15 @@ Frames start with independent drawings on each layer. Layer names, order, visibi
 
 ## Generate a starting point
 
-**Generate** includes Crystal, Slime, Flame, Robot, Orbit and Sapling. Choose colors, a seed, frame count and motion amount. The same parameters reproduce the same pixels. Set one frame for a still sprite.
+**Generate** includes Crystal, Slime, Flame, Robot, Orbit, Sapling and Elemental impact. Choose colors, a seed, frame count and motion amount. The same parameters reproduce the same pixels. Set one frame for a still sprite.
 
-Generation replaces the timeline with editable sprite, detail and shadow layers. It asks for confirmation. Undo restores the previous work. Save a project first to keep it permanently. There are no AI prompts or network generation services.
+Generation confirms before replacing the timeline with three editable layers. Undo restores the previous work. Save a project first to keep it permanently.
+
+For **Elemental impact**, start with a 32 × 32 canvas. Pick Fire, Water, Air, Earth, Light or Dark to edit colors. **Motion** sets the spread. Choose **All six · atlas** for one clip per row with a separate palette for each element. The frame count applies to each clip. The project limit allows up to 21 frames per clip in this mode. Larger canvases can hit the memory limit sooner.
+
+At eight frames, each clip builds to contact on frame three and trails off over 540 ms in total. The preview repeats and generated clips play once. With reduced motion the preview holds the contact pose. Adjust **Wave** for the ripple, **Impact** for the main shape or **Sparks** for the flying fragments. Save a project to keep the separate layers.
+
+For the [example sheet](impact.png) use seed 42, Motion 65 and eight frames per clip. Export **Sprite sheet + JSON** with the whole timeline, eight columns, scale 1, transparent background and no padding. The PNG is 256 × 192. The example is shown at four times that scale.
 
 Under **Adjust → Make a motion loop**, float, bounce, shake, spin or pulse the current pose. Only the active layer moves. Other layers stay still. This replaces the timeline and ignores a selection. It is also undoable.
 

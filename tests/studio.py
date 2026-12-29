@@ -83,6 +83,89 @@ class Editor(unittest.TestCase):
 
 
 class Studio(Editor):
+    def test_impact_generation_is_editable_and_undoable(self):
+        p = self.page
+        p.evaluate("PixelForge.loadProject(PixelForge.createProject(32,32,'Original'))")
+        original = self.project()
+        p.emulate_media(reduced_motion='reduce')
+        p.click('#generateTab')
+        self.assertFalse(p.is_visible('#genElement'))
+        p.click('[data-recipe=impact]')
+        p.select_option('#genElement', 'water')
+        self.assertEqual(p.input_value('#genPrimary'), '#238de3')
+        p.select_option('#genElement', 'all')
+        self.assertFalse(p.is_visible('#genAccent'))
+        p.fill('#genFrames', '22')
+        p.click('#generateBtn')
+        self.assertEqual(self.project(), original)
+        p.fill('#genFrames', '8')
+        self.assertIn('48 frames', p.inner_text('#genDescription'))
+        p.click('#generateBtn')
+        self.assertIn('48 impact', p.inner_text('#modalBody'))
+        p.click('#modalSubmit')
+        generated = self.project()
+        self.assertEqual([layer['name'] for layer in generated['layers']], ['Wave', 'Impact', 'Sparks'])
+        self.assertEqual(len(generated['frames']), 48)
+        self.assertEqual(generated['loop'], 'once')
+        p.click('#undoBtn')
+        self.assertEqual(self.project(), original)
+        p.click('#redoBtn')
+        self.assertEqual(self.project(), generated)
+        p.click('[data-recipe=robot]')
+        self.assertTrue(p.is_visible('#genAccent'))
+        self.assertFalse(p.is_visible('#genElement'))
+
+    def test_impact_atlas_has_six_distinct_timed_clips(self):
+        p = self.page
+        doc = p.evaluate("PixelForge.generate('impact',8,{element:'all',seed:42})")
+        self.load(doc)
+        with zipfile.ZipFile(io.BytesIO(export(p, 'sheet', columns=8))) as z:
+            meta = json.loads(z.read(next(name for name in z.namelist() if name.endswith('.json'))))
+            sheet = Image.open(io.BytesIO(z.read(meta['meta']['image']))).convert('RGBA')
+        self.assertEqual(sheet.size, (256, 192))
+        silhouettes = set()
+        for row, name in enumerate(['Fire', 'Water', 'Air', 'Earth', 'Light', 'Dark']):
+            start = row * 8
+            clip = {'name': name, 'from': start, 'to': start + 7}
+            self.assertEqual(doc['clips'][row], clip)
+            self.assertEqual(meta['meta']['frameTags'][row], dict(clip, direction='forward'))
+            frames = meta['frames'][start:start + 8]
+            self.assertEqual([f['duration'] for f in frames], [60, 60, 70, 80, 80, 70, 60, 60])
+            for layer in range(3):
+                self.assertTrue(any(pixels(doc, start + 2, layer)[3::4]), (name, layer))
+            poses = set()
+            for col in range(8):
+                x, y = col * 32, row * 32
+                pose = sheet.crop((x,y,x+32,y+32))
+                poses.add(pose.tobytes())
+                box = pose.getbbox()
+                self.assertIsNotNone(box)
+                self.assertTrue(min(box[:2]) >= 1 and max(box[2:]) <= 31, (name, col, box))
+                if col == 2:
+                    silhouettes.add(pose.getchannel('A').tobytes())
+            self.assertEqual(len(poses), 8)
+        self.assertEqual(len(silhouettes), 6)
+
+    def test_impact_custom_defaults_and_still(self):
+        p = self.page
+        def flame(count=8, **settings):
+            return p.evaluate("([n,opts]) => PixelForge.generate('impact',n,opts)", [count, settings])
+        doc = flame()
+        for count, frame in [(1, 0), (2, 0), (3, 1), (8, 2)]:
+            sample = flame(count, seed=42)
+            for layer in range(3):
+                self.assertEqual(pixels(doc, 2, layer), pixels(sample, frame, layer))
+        self.assertNotEqual(pixels(doc, 2, 2), pixels(flame(seed=123), 2, 2))
+        self.assertNotEqual(pixels(doc, 2, 1), pixels(flame(primary='#008811'), 2, 1))
+        self.assertNotEqual(pixels(doc, 2, 1), pixels(flame(motion=0), 2, 1))
+        original = self.project()
+        from playwright.sync_api import Error
+        with self.assertRaisesRegex(Error, 'Unknown impact element'):
+            flame(element='constructor')
+        with self.assertRaisesRegex(Error, '128 frames'):
+            flame(22, element='all')
+        self.assertEqual(self.project(), original)
+
     def test_create_save_reopen_remove(self):
         p = self.page
         self.doc.pop('clips')

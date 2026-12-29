@@ -33,10 +33,23 @@ The scripts accept `--chromium PATH`. The first three prefer `/usr/bin/chromium`
 
 Test artifacts stay in ignored `tests/artifacts/`. The GitHub workflow verifies the digest, installs development tools and runs the seven acceptance suites. Benchmark timings are observations and do not gate merges. For a side-by-side run, give the benchmark two paths to different versions of the standalone HTML.
 
+## Rebuild the impact atlas
+
+After the test setup, run the [export script](../scripts/export-impact.py) from the repository root.
+
+```sh
+python scripts/export-impact.py --out tests/artifacts --seed 42
+python tests/studio.py -k impact
+```
+
+The script opens the local editor in a disposable Chromium profile. It uses the same generation, project validation, compositing and sheet export as the UI. The output folder receives `hex-impact.png`, `hex-impact.json` and an editable `hex-impact.spriteforge.json`. Repeating the command replaces those three files. Keep manual edits in a separate folder. Set `--scale 4` in a separate output directory to rebuild the [README preview](impact.png). Use `--chromium PATH` for a local browser executable.
+
+The default 32 × 32 clips share a center at (16, 16). Rows are Fire, Water, Air, Earth, Light and Dark. Read inclusive ranges from `meta.frameTags` and individual holds from `frames[i].duration` in milliseconds. One animation takes 540 ms. Stop drawing when the last hold ends.
+
 ## Design rules
 
 - Keep runtime CSS, SVG controls, JavaScript and encoders embedded. Use platform feature detection and retain fallbacks.
-- Each frame references one typed array per layer ID. Only members of a same-layer link share a drawing. File version 1 accepts optional `links` and `clips`. The exposed editor interface is 1.3.0. Use `getState().selectedFrames` for sorted zero-based indices, `linkedFrames` for the current drawing's owners and `batchDraw` for explicit multi-paint mode.
+- Each frame references one typed array per layer ID. Only members of a same-layer link share a drawing. File version 1 accepts optional `links` and `clips`. The exposed editor interface is 1.4.0. Use `getState().selectedFrames` for sorted zero-based indices, `linkedFrames` for the current drawing's owners and `batchDraw` for explicit multi-paint mode.
 - Snapshot the document for structural changes. Use `celSnapshot` for gestures with known targets. Write through existing buffers and process each unique drawing once. Preserve contiguous history when evicting entries. Invalidate the affected composite or clear the cache for broad changes.
 - A clip addresses inclusive timeline positions. Do not copy pixels when selecting a range. Use `playbackOrder` and `exportPlan` for playback and export calculations.
 - Guides belong in `renderMain`. Only visible layer composites enter exports. Always decode external files into temporary buffers before applying one undoable change.

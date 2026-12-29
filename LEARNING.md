@@ -80,6 +80,19 @@ The `projects` store has three kinds of keys. `autosave` contains the working do
 
 Recovery uses its own token. A write reads the current token and conditionally replaces the record in the same IndexedDB transaction. If a different tab already wrote, the user can download this tab, open the browser copy or confirm replacement. Confirmation checks the token again. Closing a tab may interrupt pending writes. Keep downloaded backups.
 
+## Build six clips from one recipe
+
+```js
+const atlas = PixelForge.generate('impact', 8, { element: 'all', seed: 42, motion: 65 })
+atlas.clips.map(({ name, from, to }) => [name, from, to])
+```
+
+Generation returns an editable version 1 document. The active project stays untouched until you call `PixelForge.loadProject(atlas)`. In a disposable session, load the result and export with `await PixelForge.export({ format: 'sheet', columns: 8 })`. The [command-line example](scripts/export-impact.py) normalizes IDs for comparison, then uses that same editor API.
+
+Read `generateProject` → `recipeFrame` → `drawImpact`. The project checks the budget before drawing. The recipe maps any frame count onto anticipation, contact and fallout with `impactKey`. A one-frame export picks the contact pose. Each pose resets the random generator to the same seed so particles follow consistent paths. Separate painters produce the wave, silhouette and debris. An empty border on the 32 × 32 source helps keep neighboring cells out of the texture sample.
+
+Try changing Water's crest height. Generate one still and eight animated frames with the same seed. The still must match the third frame on all three layers. Run `python tests/studio.py -k impact` to check this timing rule, independent silhouettes, transparent edges, clip tags and Undo.
+
 ## Run, inspect and modify
 
 Open `index.html` or run `python -m http.server 8000 --bind 127.0.0.1` from the repository. Use a disposable browser profile for experiments. In DevTools, set breakpoints in `finishPointer`, `pushHistory` and `exportPlan`. Inspect the current state without editing it.
