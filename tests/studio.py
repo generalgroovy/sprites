@@ -43,7 +43,7 @@ def fixture(page):
     return doc
 
 
-class Studio(unittest.TestCase):
+class Editor(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         pw = sync_playwright().start()
@@ -81,6 +81,8 @@ class Studio(unittest.TestCase):
         self.page.click('#clipsBtn')
         self.page.click(f'[data-choose="{index}"]')
 
+
+class Studio(Editor):
     def test_create_save_reopen_remove(self):
         p = self.page
         self.doc.pop('clips')

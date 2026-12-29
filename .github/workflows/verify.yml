@@ -29,3 +29,9 @@ jobs:
         run: python tests/recovery.py
       - name: Clips, native import, history and touch emulation
         run: python tests/studio.py
+      - name: Local projects, saved versions and concurrent updates
+        run: python tests/library.py
+      - name: Linked drawings and interchange
+        run: python tests/linked.py
+      - name: Frame selection and batch editing
+        run: python tests/multiframe.py
