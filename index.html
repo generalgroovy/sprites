@@ -5563,7 +5563,6 @@ dialog::backdrop {
     }
   }
   function putRGBA(target, index, color, alpha, erase = false) {
-    const oldA = target[index + 3] / 255;
     if (erase) {
       const a = Math.round(target[index + 3] * (1 - alpha));
       if (a === target[index + 3]) return false;
@@ -5571,6 +5570,21 @@ dialog::backdrop {
       if (!a) target.fill(0, index, index + 3);
       return true;
     }
+    // An opaque brush replaces the destination. Avoid per-pixel allocations
+    // and blend arithmetic in this common inner loop, especially across frames.
+    if (alpha === 1) {
+      const changed =
+        target[index] !== color[0] ||
+        target[index + 1] !== color[1] ||
+        target[index + 2] !== color[2] ||
+        target[index + 3] !== 255;
+      target[index] = color[0];
+      target[index + 1] = color[1];
+      target[index + 2] = color[2];
+      target[index + 3] = 255;
+      return changed;
+    }
+    const oldA = target[index + 3] / 255;
     const outA = alpha + oldA * (1 - alpha);
     if (!outA) return false;
     const out = [0, 0, 0, Math.round(outA * 255)];
