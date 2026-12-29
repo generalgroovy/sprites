@@ -71,7 +71,7 @@ with sync_playwright() as pw:
         page.locator('#' + id).fill(str(value))
         page.locator('#' + id).dispatch_event('change')
 
-    test('Version and initialization', lambda: check(page.evaluate('PixelForge.version') == '1.2.0'))
+    test('Version and initialization', lambda: check(page.evaluate('PixelForge.version') == '1.3.0'))
     def tool_hints():
         page.locator('[data-tool=move]').click()
         check('Arrows: 1 pixel' in page.locator('#contextHint').inner_text())
@@ -249,7 +249,7 @@ with sync_playwright() as pw:
             check(page.locator('#frames').bounding_box()['height'] >= (40 if height <= 520 else 65), 'Timeline collapsed')
             check(page.locator('#commandsBtn').is_visible() and page.locator('#exportBtn').is_visible())
             # Visible file controls must stay within the viewport, not merely be clipped.
-            for id in ['newBtn', 'openBtn', 'saveBtn', 'commandsBtn', 'exportBtn']:
+            for id in ['newBtn', 'openBtn', 'saveBtn', 'libraryBtn', 'multiBtn', 'commandsBtn', 'exportBtn']:
                 r=page.locator('#'+id).bounding_box()
                 check(r['x'] >= 0 and r['x']+r['width'] <= width+1, id + ' outside viewport')
             if width in [1440,390,320,667]:

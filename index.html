@@ -1496,7 +1496,7 @@ noscript {
     text-align: left;
   }
 }
-/* WORKBENCH 1.2 — amber edits, blue motion, neutral artwork surfaces.
+/* WORKBENCH 1.3 — amber edits, blue motion, neutral artwork surfaces.
    Workspace styling never modifies project pixels or export compositing. */
 :root {
   --motion: #95bcdc;
@@ -3302,6 +3302,299 @@ dialog::backdrop {
     display: none;
   }
 }
+/* Frame membership, active pose and linked drawings are separate states. */
+#multiBtn {
+  min-height: 24px;
+  padding: 2px 9px;
+  font-size: 11px;
+  color: var(--motion);
+  border-color: #506476;
+  white-space: nowrap;
+}
+#multiBtn[data-mode='selection'] {
+  background: #253f52;
+  color: #d7edff;
+}
+#multiBtn[data-mode='draw'] {
+  background: var(--accent);
+  color: #201f14;
+}
+.frame[aria-selected='true']:not([aria-current]) {
+  background: #38372a;
+  border-color: var(--accent);
+  box-shadow: inset 0 2px var(--accent);
+}
+.frame[aria-selected='true']:not([aria-current]) .framehead {
+  color: var(--paper);
+}
+.link-marker {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  position: absolute;
+  right: 1px;
+  top: 1px;
+  padding: 2px 3px;
+  font:
+    10px ui-monospace,
+    monospace;
+  color: #d5eeff;
+  background: #243949;
+  border-radius: 2px;
+  pointer-events: none;
+}
+.link-marker .icon {
+  width: 12px;
+  height: 12px;
+}
+.frame-picks,
+.link-source {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-block: 8px;
+}
+.frame-picks strong {
+  margin-right: auto;
+}
+.frame-picks label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.frame-picks input[type='number'] {
+  width: 65px;
+  padding-inline: 5px;
+}
+@media (max-width: 420px) {
+  .frame-picks {
+    gap: 5px;
+  }
+  .frame-picks label {
+    gap: 3px;
+  }
+  .frame-picks input[type='number'] {
+    width: 49px;
+    padding-inline: 3px;
+  }
+  .frame-picks button {
+    padding-inline: 6px;
+    font-size: 11px;
+  }
+  .frame-picks strong {
+    font-size: 11px;
+  }
+}
+#batchHold[type='number'] {
+  width: 80px;
+}
+.frame-picks button {
+  padding-inline: 10px;
+  min-height: 34px;
+}
+.pick-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
+  gap: 6px;
+  max-height: 164px;
+  overflow: auto;
+  padding: 6px;
+  background: #191c18;
+}
+.pick-strip button {
+  flex-direction: column;
+  padding: 4px;
+  font:
+    11px ui-monospace,
+    monospace;
+  gap: 3px;
+}
+.pick-strip button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: #393629;
+}
+.pick-strip button.current {
+  background: var(--paper);
+  color: #241d16;
+}
+.pick-strip canvas,
+.link-source canvas {
+  image-rendering: pixelated;
+}
+.link-source {
+  gap: 16px;
+}
+.link-source label {
+  flex: 1;
+  min-width: 0;
+}
+.frame-section {
+  margin-top: 16px;
+  border-top: 1px solid #44493d;
+  padding-top: 14px;
+}
+.frame-section h3 {
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+#pickImpact {
+  font-size: 12px;
+  color: var(--muted);
+}
+#pickImpact.caution {
+  color: var(--accent);
+}
+@container (max-width: 555px) {
+  .timeline-heading {
+    gap: 6px;
+  }
+  .timeline-heading .zone-label,
+  .timeline-heading #playState {
+    display: none;
+  }
+}
+@container (max-width: 366px) {
+  .timeline-heading #timelineSummary {
+    display: none;
+  }
+  .timeline-heading #multiBtn {
+    margin-right: 0;
+  }
+  .timeline-heading #editFrameBtn {
+    margin-left: auto;
+  }
+}
+@container (max-width: 365px) {
+  .timeline-heading #editFrameBtn {
+    margin-left: 0;
+  }
+  .timeline-heading #multiBtn {
+    margin-left: auto;
+    max-width: 78px;
+    padding-inline: 4px;
+  }
+  .timelinebar .hold-field {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+}
+@media (max-width: 415px) {
+  .topbar .brand {
+    display: none;
+  }
+  .topbar .projectname {
+    min-width: 50px;
+    flex: 1;
+  }
+  .topbar .grow {
+    display: none;
+  }
+}
+@media (max-height: 520px) {
+  .link-marker {
+    position: static;
+    padding: 0 1px;
+  }
+  .link-marker .icon {
+    width: 10px;
+  }
+  .timeline-heading #editFrameBtn,
+  .timeline-heading #multiBtn {
+    padding-inline: 4px;
+  }
+}
+/* Project library. Narrow screens keep every action on the next line. */
+#library {
+  overflow-wrap: anywhere;
+}
+#librarySafety {
+  justify-content: space-between;
+  margin-bottom: 12px;
+  color: #efd5a8;
+  line-height: 1.45;
+}
+#librarySafety button {
+  flex: none;
+}
+#librarySafety[hidden] {
+  display: none;
+}
+@media (max-width: 470px) {
+  #librarySafety {
+    flex-wrap: wrap;
+  }
+}
+#libraryNotice:not(:empty) {
+  background: #283734;
+  color: #bce7d7;
+  padding: 9px 11px;
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+#libraryNotice.warning:not(:empty) {
+  background: #422f24;
+  color: #ffce9d;
+}
+#library .lib-actions {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+#library input {
+  min-width: 0;
+  flex: 1;
+  min-height: 34px;
+}
+#library button {
+  min-height: 34px;
+}
+#library .lib-danger {
+  color: #ffb8a8;
+}
+#libraryRows,
+#libraryRemove {
+  margin-top: 14px;
+}
+#library .lib-item,
+#library .lib-version {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--edge);
+}
+#library .lib-version {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+#library img {
+  background: repeating-conic-gradient(#2e352b 0% 25%, #222820 0% 50%) 0 0 / 12px 12px;
+  image-rendering: pixelated;
+}
+#library small {
+  display: block;
+  line-height: 1.5;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 11px;
+}
+@media (max-width: 610px) {
+  #library .lib-item {
+    grid-template-columns: 48px minmax(0, 1fr);
+  }
+  #library .lib-item .lib-actions {
+    grid-column: 1 / -1;
+  }
+  #library .lib-item button {
+    flex: 1;
+    padding-inline: 5px;
+  }
+}
 </style>
 </head>
 <body>
@@ -3333,6 +3626,10 @@ dialog::backdrop {
       aria-label="Save editable project"
       title="Save editable project (Ctrl/Cmd+S)">
       <span class="icon" data-icon="save"></span><span class="button-label">Save</span>
+    </button>
+    <button class="filebtn ghost" id="libraryBtn" aria-haspopup="dialog"
+      aria-label="Local project library" title="Local project library (Ctrl/Cmd+Shift+S)">
+      <span class="icon" data-icon="library"></span><span class="button-label">Library</span>
     </button>
     <div class="sep"></div>
     <input
@@ -3543,7 +3840,7 @@ dialog::backdrop {
             id="editFrameBtn"
             title="Edit name, timing and position (Enter on a frame)"
             aria-haspopup="dialog">
-            Edit frame</button><span id="playState">STOPPED</span>
+            Edit frame</button><button id="multiBtn" aria-haspopup="dialog" title="Select and edit frames, link cels (Shift+F)">Frames…</button><span id="playState">STOPPED</span>
         </div>
         <div class="timelinebar">
           <button class="iconbtn ghost" id="prevBtn" title="Previous frame (,)">
@@ -3606,9 +3903,10 @@ dialog::backdrop {
           class="frames"
           id="frames"
           role="listbox"
+          aria-multiselectable="true"
           aria-label="Animation frames"
           aria-orientation="horizontal"
-          aria-description="Use left and right arrows to select a frame, Home or End to jump and Enter to edit."></div>
+          aria-description="Shift extends a range. Ctrl or Command toggles frames. Use arrow keys, Home and End to navigate. Enter edits a frame. Shift+F opens frame actions."></div>
       </section>
     </section>
     <aside class="inspector" id="inspector" aria-label="Properties">
@@ -3815,9 +4113,11 @@ dialog::backdrop {
         <div id="adjustPanel" role="tabpanel" aria-labelledby="adjustTab" hidden>
           <div class="sectionhead"><h3>Transform & color</h3></div>
           <label class="field" style="margin-bottom:10px">Apply to active layer<select id="adjustScope">
-              <option value="current">Current frame / selection</option>
-              <option value="all">All frames / selection</option>
+              <option value="current">Current frame</option>
+              <option value="selected">Selected frames</option>
+              <option value="all">All frames</option>
             </select></label>
+          <p class="tiny muted" id="adjustImpact" aria-live="polite"></p>
           <div class="transform-grid">
             <button data-transform="flipX"><span class="icon" data-icon="flipx"></span>Flip H</button><button data-transform="flipY"><span class="icon" data-icon="flipy"></span>Flip V</button><button data-transform="rotate"><span class="icon" data-icon="rotate"></span>Rotate 90°</button><button data-transform="outline"><span class="icon" data-icon="outline"></span>1px outline</button><button data-transform="recolor"><span class="icon" data-icon="fill"></span>Recolor</button><button data-transform="grayscale"><span class="icon" data-icon="contrast"></span>Grayscale</button><button data-transform="quantize"><span class="icon" data-icon="palette"></span>Palette map</button><button data-transform="replace"><span class="icon" data-icon="swap"></span>Replace color</button><button data-transform="clear" class="danger">
               <span class="icon" data-icon="trash"></span>Clear pixels
@@ -3890,10 +4190,10 @@ dialog::backdrop {
 </dialog>
 <script>
 'use strict';
-/* PIXEL FORGE 1.2 — self-contained, dependency-free sprite studio.
+/* PIXEL FORGE 1.3 — self-contained, dependency-free sprite studio.
    Sections: utilities / document / history / rendering / drawing / editor actions /
    procedural recipes / persistence / import / binary exporters / UI / diagnostics.
-   Pixel data is straight RGBA. Layers are global tracks; each frame owns every cel.
+   Pixel data is straight RGBA. Layers are global tracks; linked cels share a drawing within a track.
    Only project mutations enter history. View, cursor and playback do not. */
 (() => {
   const $ = (id) => document.getElementById(id),
@@ -4002,6 +4302,8 @@ dialog::backdrop {
     palette:
       'M12 2a10 10 0 0 0 0 20h2a2 2 0 0 0 0-4 2 2 0 0 1 0-4h5c5 0 3-12-7-12M7 8h.01M11 6h.01M16 7h.01M6 13h.01',
     sliders: 'M5 3v6M5 15v6M12 3v10M12 19v2M19 3v2M19 11v10M2 9h6v6H2zM9 13h6v6H9zM16 5h6v6h-6z',
+    library: 'M3 4h4v16H3zM10 4h3v16h-3zM16 5l3-1 3 15-3 1z',
+    link: 'M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2',
     more: 'M5 12h.01M12 12h.01M19 12h.01',
   };
   const icon = (n) =>
@@ -4234,7 +4536,48 @@ dialog::backdrop {
     p.frames.push(blankFrame(p));
     return p;
   }
+  // A cel is shared only by reference, and only within its layer. Map a distinct
+  // drawing once when cloning or changing its geometry. Equal colors imply nothing.
+  function mapDrawings(transform) {
+    const copies = new Map();
+    return (src) => {
+      if (!copies.has(src)) copies.set(src, transform(src));
+      return copies.get(src);
+    };
+  }
+  function linkGroups(p) {
+    const groups = [];
+    for (const { id } of p.layers) {
+      const byDrawing = new Map();
+      for (const frame of p.frames) {
+        const data = frame.cels[id];
+        if (!byDrawing.has(data)) byDrawing.set(data, []);
+        byDrawing.get(data).push(frame.id);
+      }
+      for (const frames of byDrawing.values()) if (frames.length > 1) groups.push({ layer: id, frames });
+    }
+    return groups;
+  }
+  function allocatedBytes(p) {
+    const drawings = new Set();
+    for (const frame of p.frames) for (const data of Object.values(frame.cels)) drawings.add(data);
+    return drawings.size * p.width * p.height * 4;
+  }
+  function uniqueFrames(indices, id = activeLayer) {
+    const seen = new Set();
+    return indices.filter((i) => {
+      const data = cel(i, id);
+      if (seen.has(data)) return false;
+      seen.add(data);
+      return true;
+    });
+  }
+  function affectedFrames(indices, id = activeLayer) {
+    const drawings = new Set(indices.map((i) => cel(i, id)));
+    return project.frames.flatMap((f, i) => (drawings.has(f.cels[id]) ? [i] : []));
+  }
   function cloneProject(p) {
+    const clone = mapDrawings(copyPixels);
     return {
       ...p,
       clips: p.clips.map((c) => ({ ...c })),
@@ -4242,16 +4585,37 @@ dialog::backdrop {
       layers: p.layers.map((l) => ({ ...l })),
       frames: p.frames.map((f) => ({
         ...f,
-        cels: Object.fromEntries(Object.entries(f.cels).map(([id, a]) => [id, copyPixels(a)])),
+        cels: Object.fromEntries(Object.entries(f.cels).map(([id, a]) => [id, clone(a)])),
       })),
     };
   }
-  // A brush changes one cel. Structural edits need the whole project. Both variants
-  // keep the editing position separate from the target of an undo or redo.
+  // Frame selection follows IDs across reordering. The current frame is always
+  // a member. Batch drawing is opt-in and disarms when membership changes.
+  let selectedIds = new Set(),
+    frameAnchor = null,
+    batchDraw = false;
+  function selectedFrames() {
+    return project.frames.flatMap((f, i) => (selectedIds.has(f.id) ? [i] : []));
+  }
+  function chooseFrames(indices, current = activeFrame, anchor = current) {
+    activeFrame = indices.includes(current) ? current : indices[0];
+    selectedIds = new Set(indices.map((i) => project.frames[i].id));
+    frameAnchor = project.frames[anchor]?.id ?? project.frames[activeFrame].id;
+    batchDraw = false;
+    lastPoint = null;
+  }
+  function paintIndices() {
+    return uniqueFrames(batchDraw ? selectedFrames() : [activeFrame]);
+  }
+  // Stroke history saves the affected drawings only. Structural edits snapshot
+  // the complete project. Undo restores the editing position independently.
   function position() {
     return {
       clip: currentClip,
       frame: activeFrame,
+      selected: [...selectedIds],
+      frameAnchor,
+      batchDraw,
       layer: activeLayer,
       selection: selection ? { ...selection } : null,
     };
@@ -4259,22 +4623,29 @@ dialog::backdrop {
   function snapshot() {
     return { ...position(), project: cloneProject(project) };
   }
-  function celSnapshot(index = activeFrame, id = activeLayer) {
-    return { ...position(), index, id, pixels: copyPixels(cel(index, id)) };
+  function celSnapshot(indices = paintIndices(), id = activeLayer) {
+    const buffers = indices.map((index) => ({ index, pixels: copyPixels(cel(index, id)) }));
+    return { ...position(), affected: affectedFrames(indices, id), id, buffers };
   }
   function restoreSnapshot(s) {
-    if (s.pixels) project.frames[s.index].cels[s.id] = s.pixels;
-    else project = s.project;
+    if (s.buffers) {
+      for (const { index, pixels } of s.buffers) cel(index, s.id).set(pixels);
+    } else project = s.project;
+    selectedIds = new Set(s.selected);
+    frameAnchor = s.frameAnchor;
+    batchDraw = batchDraw && !!s.batchDraw && s.layer === activeLayer;
     activeFrame = clamp(s.frame, 0, project.frames.length - 1);
     activeLayer = project.layers.some((l) => l.id === s.layer) ? s.layer : project.layers.at(-1).id;
     selection = s.selection;
     currentClip = s.clip || '';
     lastPoint = null;
-    invalidate(s.index);
-    syncUI(!s.pixels);
+    invalidate(s.affected);
+    syncUI(!s.buffers);
   }
   function pushHistory(stack, state, label) {
-    const bytes = state.pixels?.byteLength ?? pixelBytes(state.project);
+    const bytes = state.buffers
+      ? state.buffers.reduce((sum, b) => sum + b.pixels.byteLength, 0)
+      : allocatedBytes(state.project);
     stack.push({ state, label, bytes });
     historyBytes += bytes;
     // Keep the immediate return path when a resize makes the inverse much
@@ -4290,8 +4661,9 @@ dialog::backdrop {
     redoStack.length = 0;
     pushHistory(undoStack, before, label);
     touch();
-    invalidate(before.index);
-    syncUI(false, before.index);
+    if (before.layer !== activeLayer || layer().locked || !layer().visible) batchDraw = false;
+    invalidate(before.affected);
+    syncUI(false, before.affected);
   }
   function edit(label, fn) {
     if (pointer || busy) return false;
@@ -4316,7 +4688,12 @@ dialog::backdrop {
     const { state, label, bytes } = from.pop();
     historyBytes -= bytes;
     // Capture the same target, even if the user moved to a different layer.
-    const current = state.pixels ? celSnapshot(state.index, state.id) : snapshot();
+    const current = state.buffers
+      ? celSnapshot(
+          state.buffers.map((b) => b.index),
+          state.id
+        )
+      : snapshot();
     pushHistory(to, current, label);
     restoreSnapshot(state);
     touch();
@@ -4333,9 +4710,9 @@ dialog::backdrop {
     sessionEdits++;
     scheduleAutosave();
   }
-  function invalidate(frameIndex) {
-    if (frameIndex === undefined) cache = new WeakMap();
-    else cache.delete(project.frames[frameIndex]);
+  function invalidate(indices) {
+    if (!indices) cache = new WeakMap();
+    else for (const i of indices) cache.delete(project.frames[i]);
     revision++;
     requestRender();
   }
@@ -4355,7 +4732,8 @@ dialog::backdrop {
     edit(label, () => {
       project = p;
       currentClip = '';
-      activeFrame = 0;
+      $('adjustScope').value = 'current';
+      chooseFrames([0], 0);
       activeLayer = p.layers[Math.min(1, p.layers.length - 1)].id;
       selection = null;
       lastPoint = null;
@@ -4635,14 +5013,13 @@ dialog::backdrop {
     $$('.swatch').forEach((b) => b.classList.toggle('active', b.title.toLowerCase().startsWith(fg)));
   }
   function drawThumb(target, source) {
-    target.width = 48;
-    target.height = 48;
     const g = target.getContext('2d');
+    g.clearRect(0, 0, target.width, target.height);
     g.imageSmoothingEnabled = false;
-    const s = Math.min(46 / source.width, 46 / source.height),
-      w = Math.round(source.width * s),
-      h = Math.round(source.height * s);
-    g.drawImage(source, Math.floor((48 - w) / 2), Math.floor((48 - h) / 2), w, h);
+    const s = Math.min((target.width - 2) / source.width, (target.height - 2) / source.height),
+      w = Math.max(1, Math.round(source.width * s)),
+      h = Math.max(1, Math.round(source.height * s));
+    g.drawImage(source, Math.floor((target.width - w) / 2), Math.floor((target.height - h) / 2), w, h);
   }
   let frameDragIndex = null;
   function renderTimeline() {
@@ -4660,8 +5037,32 @@ dialog::backdrop {
     const container = $('frames'),
       scroll = container.scrollLeft,
       hadFocus = container.contains(document.activeElement),
-      previous = container.querySelector('[aria-selected=true]')?.dataset.index,
+      previous = container.querySelector('[tabindex="0"]')?.dataset.index,
+      links = new Map(),
       maxHold = Math.max(...project.frames.map((fr) => fr.duration));
+    for (let i = 0; i < project.frames.length; i++) {
+      const data = cel(i);
+      if (!links.has(data)) links.set(data, []);
+      links.get(data).push(i + 1);
+    }
+    const peers = links.get(cel()),
+      count = selectedIds.size;
+    const multi = $('multiBtn');
+    multi.textContent = batchDraw
+      ? `Draw ×${count}`
+      : count > 1
+        ? `${count} selected`
+        : peers.length > 1
+          ? `Linked ×${peers.length}`
+          : 'Frames…';
+    multi.dataset.mode = batchDraw ? 'draw' : count > 1 || peers.length > 1 ? 'selection' : '';
+    multi.setAttribute(
+      'aria-label',
+      `Frame actions, ${count} selected${batchDraw ? ', drawing enabled' : ''}. Link cels or edit multiple frames`
+    );
+    multi.title =
+      'Select and edit frames, link cels (Shift+F)' +
+      (peers.length > 1 ? '\nLinked frames on this layer: ' + peers.join(', ') : '');
     container.replaceChildren();
     project.frames.forEach((f, i) => {
       const b = document.createElement('button');
@@ -4674,22 +5075,37 @@ dialog::backdrop {
       }
       b.dataset.index = i;
       b.setAttribute('role', 'option');
-      b.setAttribute('aria-selected', i === activeFrame);
-      b.setAttribute('aria-label', `Frame ${i + 1}${f.name ? ' ' + f.name : ''}, ${f.duration} milliseconds`);
-      b.title = `${f.name || 'Frame ' + (i + 1)} · ${f.duration} ms\nDrag to reorder • double-click or press Enter to edit`;
       b.draggable = true;
+      const group = links.get(cel(i)),
+        linked = group.length > 1 ? ', linked frames ' + group.join(', ') : '';
+      const linkLabel =
+        group.length > 6 ? ', ' + group.length + ' linked frames starting at ' + group[0] : linked;
+      b.setAttribute('aria-selected', selectedIds.has(f.id));
+      if (i === activeFrame) b.setAttribute('aria-current', 'true');
+      b.setAttribute(
+        'aria-label',
+        `Frame ${i + 1}${f.name ? ' ' + f.name : ''}, ${f.duration} milliseconds${linkLabel}`
+      );
+      b.title = `${f.name || 'Frame ' + (i + 1)} · ${f.duration} ms${linked}\nShift selects a range • Ctrl/Cmd toggles • drag to reorder • Enter to edit`;
       b.tabIndex = i === activeFrame ? 0 : -1;
       b.onkeydown = (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') {
+          e.preventDefault();
+          e.stopPropagation();
+          selectRange(0, project.frames.length - 1);
+          return;
+        }
         if (!['ArrowLeft', 'ArrowRight', 'Home', 'End', 'Enter'].includes(e.key)) return;
         e.preventDefault();
         e.stopPropagation();
-        if (e.key === 'Enter') {
-          frameDialog(i);
-          return;
-        }
-        if (e.key === 'Home') selectFrame(0);
-        else if (e.key === 'End') selectFrame(project.frames.length - 1);
-        else selectFrame(i + (e.key === 'ArrowRight' ? 1 : -1));
+        if (e.key === 'Enter') return frameDialog(i);
+        const dest =
+          e.key === 'Home'
+            ? 0
+            : e.key === 'End'
+              ? project.frames.length - 1
+              : i + (e.key === 'ArrowRight' ? 1 : -1);
+        selectFrame(e.shiftKey ? clamp(dest, 0, project.frames.length - 1) : dest, e.shiftKey);
       };
       const c = makeCanvas(48, 48);
       drawThumb(c, composite(i));
@@ -4702,7 +5118,14 @@ dialog::backdrop {
       meter.style.setProperty('--hold', (100 * f.duration) / maxHold + '%');
       meter.innerHTML = '<i></i>';
       b.append(c, head, meter);
-      b.onclick = () => selectFrame(i);
+      if (linked) {
+        const marker = document.createElement('span');
+        marker.className = 'link-marker';
+        marker.setAttribute('aria-hidden', 'true');
+        marker.innerHTML = icon('link') + group[0];
+        b.append(marker);
+      }
+      b.onclick = (e) => selectFrame(i, e.shiftKey, e.ctrlKey || e.metaKey);
       b.ondblclick = () => frameDialog(i);
       b.ondragstart = (e) => {
         frameDragIndex = i;
@@ -4826,6 +5249,7 @@ dialog::backdrop {
       };
       row.onclick = () => {
         stopPlayback();
+        if (activeLayer !== l.id) batchDraw = false;
         activeLayer = l.id;
         selection = null;
         lastPoint = null;
@@ -4851,20 +5275,36 @@ dialog::backdrop {
     $('mergeLayerBtn').disabled = i === 0 || l.locked;
     $('deleteLayerBtn').disabled = project.layers.length === 1 || l.locked;
   }
-  function syncUI(repalette = false, updatedFrame) {
+  function syncUI(repalette = false, updatedFrames) {
     if (!project) return;
     activeFrame = clamp(activeFrame, 0, project.frames.length - 1);
+    if (!selectedIds.has(project.frames[activeFrame].id) || selectedFrames().length !== selectedIds.size)
+      chooseFrames([activeFrame]);
     if (!project.layers.some((l) => l.id === activeLayer)) activeLayer = project.layers.at(-1).id;
     $('projectName').value = project.name;
     $('dimensionsBadge').textContent = `${project.width} × ${project.height}`;
     $('canvasBadge').textContent = `${project.width} × ${project.height} PX`;
     $('activeLayerBadge').textContent = layer().name;
-    $('frameDuration').value = project.frames[activeFrame].duration;
+    const holds = new Set(selectedFrames().map((i) => project.frames[i].duration));
+    $('frameDuration').value = holds.size > 1 ? '' : project.frames[activeFrame].duration;
+    $('frameDuration').placeholder = 'Mix';
+    $('frameDuration').setAttribute(
+      'aria-label',
+      selectedIds.size > 1
+        ? `Duration for ${selectedIds.size} selected frames in milliseconds`
+        : 'Current frame duration in milliseconds'
+    );
+    $('frameDuration').parentElement.title =
+      selectedIds.size > 1 ? 'Set duration on all selected frames' : 'Set duration on the current frame';
     $('fpsInput').value = project.fps;
     $('loopMode').value = project.loop;
     $('frameStatus').textContent =
       `${project.frames.length} frame${project.frames.length === 1 ? '' : 's'} · ${(orderDuration(project, playbackOrder(project)) / 1000).toFixed(2)}s`;
-    $('memoryStatus').textContent = (pixelBytes(project) / 1024).toFixed(0) + ' KB pixels';
+    $('memoryStatus').textContent = (allocatedBytes(project) / 1024).toFixed(0) + ' KB pixels';
+    $('memoryStatus').title =
+      'Counts each shared drawing once. Budget usage: ' +
+      Math.ceil(pixelBytes(project) / 1024) +
+      ' of 16384 KB.';
     $('selectionStatus').textContent = selection
       ? `${selection.w} × ${selection.h} selection`
       : 'No selection';
@@ -4876,19 +5316,49 @@ dialog::backdrop {
     $('redoBtn').title = redoStack.length ? 'Redo ' + redoStack.at(-1).label : 'Nothing to redo';
     $('deleteFrameBtn').disabled = project.frames.length === 1;
     $('cropBtn').disabled = !selection;
+    updateAdjustImpact();
     renderLayers();
-    if (updatedFrame === undefined) renderTimeline();
-    else drawThumb($('frames').children[updatedFrame].querySelector('canvas'), composite(updatedFrame));
+    if (!updatedFrames) renderTimeline();
+    else
+      for (const i of updatedFrames) drawThumb($('frames').children[i].querySelector('canvas'), composite(i));
     if (repalette) renderPalette();
     updateWorkbench();
     requestRender();
   }
-  function selectFrame(i) {
-    if (pointer) return;
+  function selectRange(start, end) {
+    if (pointer || busy) return;
     stopPlayback(false);
-    activeFrame = mod(i, project.frames.length);
-    selection = null;
-    lastPoint = null;
+    const indices = project.frames.flatMap((_, i) => (i >= start && i <= end ? [i] : []));
+    if (!indices.length) return;
+    chooseFrames(indices, activeFrame, start);
+    $('adjustScope').value = 'selected';
+    syncUI();
+  }
+  function selectFrame(i, extend = false, toggle = false) {
+    if (pointer || busy) return;
+    stopPlayback(false);
+    const target = mod(i, project.frames.length);
+    if (extend) {
+      const anchor = project.frames.findIndex((f) => f.id === frameAnchor);
+      const from = anchor < 0 ? activeFrame : anchor;
+      const indices = Array.from(
+        { length: Math.abs(target - from) + 1 },
+        (_, j) => Math.min(from, target) + j
+      );
+      chooseFrames(indices, target, from);
+    } else if (toggle) {
+      const indices = selectedFrames();
+      if (!indices.includes(target)) chooseFrames([...indices, target], target);
+      else if (indices.length > 1) {
+        const remaining = indices.filter((n) => n !== target);
+        chooseFrames(remaining, target === activeFrame ? remaining.at(-1) : activeFrame, target);
+      }
+    } else {
+      chooseFrames([target], target);
+      selection = null;
+    }
+    if (selectedIds.size > 1) $('adjustScope').value = 'selected';
+    else if ($('adjustScope').value === 'selected') $('adjustScope').value = 'current';
     syncUI();
   }
   function setTool(name) {
@@ -5002,7 +5472,7 @@ dialog::backdrop {
   function stopPlayback(adopt = true) {
     if (!playing) return;
     playing = false;
-    if (adopt && activeFrame !== playIndex) {
+    if (adopt && selectedIds.size <= 1 && activeFrame !== playIndex) {
       activeFrame = playIndex;
       lastPoint = null;
     }
@@ -5113,7 +5583,7 @@ dialog::backdrop {
     }
     return changed;
   }
-  function stamp(target, x, y, settings, seen) {
+  function stamp(targets, x, y, settings, seen) {
     const n = settings.size,
       offset = Math.floor(n / 2);
     let changed = false;
@@ -5131,7 +5601,8 @@ dialog::backdrop {
           const i = py * project.width + px;
           if (seen.has(i)) continue;
           seen.add(i);
-          changed = putRGBA(target, i * 4, settings.color, settings.alpha, settings.erase) || changed;
+          for (const target of targets)
+            changed = putRGBA(target, i * 4, settings.color, settings.alpha, settings.erase) || changed;
         }
       }
     return changed;
@@ -5204,11 +5675,11 @@ dialog::backdrop {
   // A rectangle or ellipse is a series of horizontal runs. Each run expands
   // by the brush footprint. Accumulate starts and stops in a row difference
   // array, so overlapping stamps and symmetry never compound partial alpha.
-  function shapePixels(data, start, end, kind, settings, filled, shift) {
+  function shapePixels(targets, start, end, kind, settings, filled, shift) {
     const p = constrained(start, end, kind, shift);
     if (kind === 'line') {
       const seen = new Set();
-      linePoints(start.x, start.y, p.x, p.y, (x, y) => stamp(data, x, y, settings, seen));
+      linePoints(start.x, start.y, p.x, p.y, (x, y) => stamp(targets, x, y, settings, seen));
       return;
     }
     const x0 = Math.min(start.x, p.x),
@@ -5280,7 +5751,8 @@ dialog::backdrop {
           (settings.mx && coverage[row + mirror]) ||
           (settings.my && (coverage[other + x] || (settings.mx && coverage[other + mirror])))
         ) {
-          putRGBA(data, (y * w + x) * 4, settings.color, settings.alpha, settings.erase);
+          for (const data of targets)
+            putRGBA(data, (y * w + x) * 4, settings.color, settings.alpha, settings.erase);
         }
       }
   }
@@ -5374,7 +5846,7 @@ dialog::backdrop {
     if (!canPaint()) return;
     const settings = brushSettings(e),
       before = celSnapshot(),
-      original = before.pixels;
+      targets = before.buffers.map((b) => cel(b.index));
     pointer = {
       id: e.pointerId,
       kind: tool,
@@ -5382,7 +5854,7 @@ dialog::backdrop {
       last: p,
       settings,
       before,
-      original,
+      targets,
       seen: new Set(),
       rect: areaRect(),
       hadSelection: !!selection,
@@ -5393,22 +5865,26 @@ dialog::backdrop {
       if (settings.mx) seeds.push([project.width - 1 - p.x, p.y]);
       if (settings.my) seeds.push([p.x, project.height - 1 - p.y]);
       if (settings.mx && settings.my) seeds.push([project.width - 1 - p.x, project.height - 1 - p.y]);
-      const painted = new Uint8Array(project.width * project.height);
-      for (const [x, y] of seeds)
-        floodFill(cel(), x, y, settings, int($('fillTolerance').value, 0, 255), painted);
-      invalidate(activeFrame);
+      for (const data of targets) {
+        const painted = new Uint8Array(project.width * project.height);
+        for (const [x, y] of seeds)
+          floodFill(data, x, y, settings, int($('fillTolerance').value, 0, 255), painted);
+      }
+      invalidate(before.affected);
       finishPointer(e);
       return;
     }
     if (tool === 'pencil' || tool === 'eraser') {
       if (e.shiftKey && lastPoint)
-        linePoints(lastPoint.x, lastPoint.y, p.x, p.y, (x, y) => stamp(cel(), x, y, settings, pointer.seen));
-      else stamp(cel(), p.x, p.y, settings, pointer.seen);
-      invalidate(activeFrame);
+        linePoints(lastPoint.x, lastPoint.y, p.x, p.y, (x, y) =>
+          stamp(targets, x, y, settings, pointer.seen)
+        );
+      else stamp(targets, p.x, p.y, settings, pointer.seen);
+      invalidate(before.affected);
     }
     if (['line', 'rect', 'ellipse'].includes(tool)) {
-      shapePixels(cel(), p, p, tool, settings, $('filledShape').checked, e.shiftKey);
-      invalidate(activeFrame);
+      shapePixels(targets, p, p, tool, settings, $('filledShape').checked, e.shiftKey);
+      invalidate(before.affected);
     }
   }
   function pointerMove(e) {
@@ -5454,21 +5930,23 @@ dialog::backdrop {
     if (s.kind === 'move') {
       const dx = bounded.x - s.start.x,
         dy = bounded.y - s.start.y;
-      project.frames[activeFrame].cels[activeLayer] = moveRegion(s.original, s.rect, dx, dy);
+      for (const { index, pixels } of s.before.buffers) cel(index).set(moveRegion(pixels, s.rect, dx, dy));
       if (s.hadSelection) selection = { ...s.rect, x: s.rect.x + dx, y: s.rect.y + dy };
-      invalidate(activeFrame);
+      invalidate(s.before.affected);
       return;
     }
     if (s.kind === 'pencil' || s.kind === 'eraser') {
-      linePoints(s.last.x, s.last.y, bounded.x, bounded.y, (x, y) => stamp(cel(), x, y, s.settings, s.seen));
+      linePoints(s.last.x, s.last.y, bounded.x, bounded.y, (x, y) =>
+        stamp(s.targets, x, y, s.settings, s.seen)
+      );
       s.last = bounded;
-      invalidate(activeFrame);
+      invalidate(s.before.affected);
       return;
     }
     if (['line', 'rect', 'ellipse'].includes(s.kind)) {
-      project.frames[activeFrame].cels[activeLayer] = copyPixels(s.original);
-      shapePixels(cel(), s.start, bounded, s.kind, s.settings, $('filledShape').checked, e.shiftKey);
-      invalidate(activeFrame);
+      for (const { index, pixels } of s.before.buffers) cel(index).set(pixels);
+      shapePixels(s.targets, s.start, bounded, s.kind, s.settings, $('filledShape').checked, e.shiftKey);
+      invalidate(s.before.affected);
     }
   }
   function finishPointer(e, cancel = false) {
@@ -5488,7 +5966,7 @@ dialog::backdrop {
       return;
     }
     if (s.kind === 'move' && selection) selection = clippedSelection(selection);
-    if (!samePixels(s.original, cel()))
+    if (s.before.buffers.some(({ index, pixels }) => !samePixels(pixels, cel(index, s.before.id))))
       record(
         s.before,
         s.kind === 'move'
@@ -5509,7 +5987,7 @@ dialog::backdrop {
     if (!canPaint()) return;
     edit('Nudge pixels', () => {
       const r = areaRect();
-      project.frames[activeFrame].cels[activeLayer] = moveRegion(cel(), r, dx, dy);
+      for (const i of paintIndices()) cel(i).set(moveRegion(cel(i), r, dx, dy));
       if (selection) selection = clippedSelection({ ...r, x: r.x + dx, y: r.y + dy });
     });
   }
@@ -5530,7 +6008,7 @@ dialog::backdrop {
     edit('Paste pixels', () => {
       const x = selection ? selection.x : clamp(clipboard.x, 0, project.width - 1),
         y = selection ? selection.y : clamp(clipboard.y, 0, project.height - 1);
-      blit(clipboard.data, clipboard.w, clipboard.h, cel(), x, y);
+      for (const i of paintIndices()) blit(clipboard.data, clipboard.w, clipboard.h, cel(i), x, y);
       selection = clippedSelection({ x, y, w: clipboard.w, h: clipboard.h });
     });
     setTool('move');
@@ -5541,42 +6019,296 @@ dialog::backdrop {
     requestRender();
     $('selectionStatus').textContent = 'No selection';
     $('cropBtn').disabled = true;
+    updateAdjustImpact();
   }
   function clearPixels() {
     if (!canPaint()) return;
-    const action = () => edit('Clear pixels', () => clearRectPixels(cel(), areaRect()));
-    if (selection) action();
+    stopPlayback();
+    const indices = paintIndices(),
+      count = affectedFrames(indices).length;
+    const action = () =>
+      edit('Clear pixels', () => {
+        for (const i of indices) clearRectPixels(cel(i), areaRect());
+      });
+    if (selection && count === 1) action();
     else
       confirmAction(
-        'Clear current cel?',
-        'This clears the active layer on the current frame only. Other frames and layers are preserved.',
+        count > 1 ? 'Clear multiple frames?' : 'Clear current cel?',
+        'Clear ' +
+          (selection ? 'the selected area' : 'all pixels') +
+          ' on the active layer in ' +
+          count +
+          ' frame(s), including links?',
         action,
         'Clear cel'
       );
   }
   // ------------------------ FRAMES, LAYERS & TRANSFORMS ------------------------
+  // ------------------------ FRAME SETS & LINKED CELS ------------------------
+  function setHolds(duration) {
+    const indices = selectedFrames();
+    if (indices.every((i) => project.frames[i].duration === duration)) return;
+    edit('Frame duration', () => {
+      for (const i of indices) project.frames[i].duration = duration;
+    });
+  }
+  function linkDialog() {
+    const indices = selectedFrames();
+    if (indices.length < 2 || !canPaint()) return;
+    dialog(
+      'Link cels on ' + layer().name,
+      `
+      <div class="link-source">
+        <canvas id="sourcePreview" width="80" height="80" aria-label="Source drawing"></canvas>
+        <label class="field">Keep the drawing from<select id="linkSource">
+        ${indices.map((i) => `<option value="${i + 1}" ${activeFrame === i ? 'selected' : ''}>Frame ${i + 1} ${esc(project.frames[i].name)}</option>`).join('')}
+        </select></label>
+      </div>
+      <p class="note warm" id="linkImpact" role="status"></p>
+      <p>These cels will share one drawing. Edits to any member change them all. Other layers and frame timing stay independent. You can undo the link to recover replaced drawings.</p>`,
+      'Link cels',
+      () => {
+        const source = +$('linkSource').value - 1;
+        closeDialog();
+        edit('Link cels', () => {
+          const drawing = cel(source);
+          for (const i of indices) project.frames[i].cels[activeLayer] = drawing;
+          batchDraw = false;
+        });
+      }
+    );
+    const describe = () => {
+      const i = +$('linkSource').value - 1;
+      drawThumb($('sourcePreview'), imageCanvas(cel(i), project.width, project.height));
+      const replaced = indices.filter((n) => !samePixels(cel(n), cel(i))).length;
+      const others = affectedFrames([i]).filter((n) => !indices.includes(n));
+      $('linkImpact').textContent =
+        indices.length +
+        ' selected · ' +
+        (replaced
+          ? 'This will replace ' +
+            replaced +
+            (replaced === 1 ? ' different drawing.' : ' different drawings.')
+          : 'All drawings already match.') +
+        (others.length
+          ? ' This source is also linked to frame(s) ' + others.map((n) => n + 1).join(', ') + '.'
+          : '');
+    };
+    $('linkSource').onchange = describe;
+    describe();
+  }
+  function unlinkSelection() {
+    if (!canPaint()) return;
+    edit('Unlink cels', () => {
+      for (const i of selectedFrames()) {
+        if (affectedFrames([i]).length > 1) project.frames[i].cels[activeLayer] = copyPixels(cel(i));
+      }
+      batchDraw = false;
+    });
+  }
+  function copyFrame(f) {
+    return {
+      ...f,
+      id: uid(),
+      cels: Object.fromEntries(Object.entries(f.cels).map(([id, data]) => [id, copyPixels(data)])),
+    };
+  }
+  function duplicateSelected() {
+    const indices = selectedFrames();
+    edit('Duplicate frames', () => {
+      budget(project.width, project.height, project.frames.length + indices.length, project.layers.length);
+      const copies = indices.map((i) => copyFrame(project.frames[i]));
+      activeFrame = indices.at(-1);
+      const first = activeFrame + 1;
+      for (const f of copies) insertFrame(f);
+      chooseFrames(
+        copies.map((_, i) => first + i),
+        first
+      );
+    });
+  }
+  function reverseSelected() {
+    const indices = selectedFrames(),
+      id = project.frames[activeFrame].id;
+    edit('Reverse selected poses', () => {
+      const reversed = indices.map((i) => project.frames[i]).reverse();
+      indices.forEach((i, j) => {
+        project.frames[i] = reversed[j];
+      });
+      activeFrame = project.frames.findIndex((f) => f.id === id);
+    });
+  }
+  function multiDialog() {
+    stopPlayback();
+    const total = project.frames.length;
+    const clip = project.clips.find((c) => c.name === currentClip);
+    const editable = layer().visible && !layer().locked;
+    dialog(
+      'Edit frames',
+      `
+      <div class="frame-picks">
+        <strong id="pickStatus" aria-live="polite"></strong>
+        <button type="button" id="pickOnly">Only current</button>
+        ${clip ? '<button type="button" id="pickClip">This clip</button>' : ''}
+        <button type="button" id="pickAll">Select all</button>
+      </div>
+      <div class="pick-strip" id="pickStrip" role="group" aria-label="Toggle frames"></div>
+      <div class="frame-picks">
+        <label>From <input type="number" id="pickFrom" min="1" max="${total}"></label>
+        <label>to <input type="number" id="pickTo" min="1" max="${total}"></label>
+        <button type="button" id="pickRange">Select range</button>
+      </div>
+      <section class="frame-section">
+        <h3>${esc(layer().name)} · Active layer</h3>
+        <div id="pickImpact" role="status"></div>
+        <div class="frame-picks">
+          <button type="button" id="batchDrawBtn" class="primary"></button>
+          <button type="button" id="linkBtn">${icon('link')} Link cels…</button>
+          <button type="button" id="unlinkBtn">Unlink</button>
+        </div>
+        <div class="frame-picks">
+          <button type="button" data-batch="flipX">${icon('flipx')} Flip H</button>
+          <button type="button" data-batch="flipY">${icon('flipy')} Flip V</button>
+          <button type="button" data-batch="rotate">Rotate 90°</button>
+          <button type="button" id="moreTransforms">More edits…</button>
+        </div>
+      </section>
+      <section class="frame-section">
+        <h3>Timing &amp; sequence · All layers</h3>
+        <div class="frame-picks">
+          <label>Hold <input id="batchHold" type="number" min="10" max="10000" placeholder="Mix"> ms</label>
+          <button type="button" id="setHolds">Apply hold</button>
+          <button type="button" id="makeClip">Create clip…</button>
+        </div>
+        <div class="frame-picks">
+          <button type="button" id="copyFrames" title="Insert independent copies after the selected frames">Duplicate</button>
+          <button type="button" id="reverseSelected">Reverse poses</button>
+          <button type="button" class="danger" id="deleteSelected">Delete…</button>
+        </div>
+      </section>
+      <p class="muted tiny">Tap thumbnails to toggle frames. On the timeline use Shift for a range or Ctrl/Cmd for individual frames. Escape returns to one frame after closing this panel.</p>`,
+      '',
+      null
+    );
+    const strip = $('pickStrip');
+    const refresh = () => {
+      const indices = selectedFrames(),
+        n = indices.length;
+      const affected = affectedFrames(indices);
+      const extra = affected.length - n;
+      const count = uniqueFrames(indices).length;
+      $('pickStatus').textContent = n + ' of ' + total + ' selected';
+      $('pickFrom').value = indices[0] + 1;
+      $('pickTo').value = indices.at(-1) + 1;
+      $('batchHold').value = $('frameDuration').value;
+      $('pickImpact').textContent = !editable
+        ? 'Show and unlock the layer to edit its drawings.'
+        : `${count} independent drawing${count === 1 ? '' : 's'}${selection ? ' · within your pixel selection' : ''}. ` +
+          (extra
+            ? `Edits also reach ${extra} linked ${extra === 1 ? 'frame' : 'frames'} outside this selection.`
+            : 'Each linked drawing is edited once.');
+      $('pickImpact').classList.toggle('caution', !!extra || !editable);
+      $('batchDrawBtn').textContent = batchDraw ? 'Stop drawing together' : 'Draw on selected';
+      $('batchDrawBtn').disabled = n < 2 || (!editable && !batchDraw);
+      $('linkBtn').disabled = !editable || count < 2;
+      $('unlinkBtn').disabled = !editable || count === affected.length;
+      $('makeClip').disabled = indices.at(-1) - indices[0] + 1 !== n;
+      $('makeClip').title = $('makeClip').disabled
+        ? 'Select a continuous range first'
+        : 'Name this frame range';
+      $('reverseSelected').disabled = n < 2;
+      $('deleteSelected').disabled = n === total;
+      for (const btn of $$('[data-batch], #moreTransforms')) btn.disabled = !editable;
+      [...strip.children].forEach((btn, i) => {
+        btn.setAttribute('aria-pressed', indices.includes(i));
+        btn.classList.toggle('current', i === activeFrame);
+      });
+    };
+    project.frames.forEach((f, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('aria-label', 'Frame ' + (i + 1) + ' ' + f.name);
+      btn.title = (f.name || 'Frame ' + (i + 1)) + ' · ' + f.duration + ' ms';
+      const thumb = makeCanvas(44, 44);
+      drawThumb(thumb, composite(i));
+      btn.append(thumb, String(i + 1));
+      btn.onclick = (e) => {
+        selectFrame(i, e.shiftKey, true);
+        refresh();
+      };
+      strip.append(btn);
+    });
+    refresh();
+    strip.children[activeFrame].scrollIntoView({ block: 'nearest' });
+    $('pickOnly').onclick = () => {
+      chooseFrames([activeFrame]);
+      syncUI();
+      refresh();
+    };
+    $('pickAll').onclick = () => {
+      selectRange(0, total - 1);
+      refresh();
+    };
+    if (clip)
+      $('pickClip').onclick = () => {
+        currentClip = clip.name;
+        selectRange(clip.from, clip.to);
+        refresh();
+      };
+    $('pickRange').onclick = () => {
+      const a = +$('pickFrom').value,
+        b = +$('pickTo').value;
+      if (!Number.isInteger(a) || !Number.isInteger(b) || a < 1 || a > b || b > total)
+        return fail('Choose a first and last frame in ascending order.');
+      selectRange(a - 1, b - 1);
+      refresh();
+    };
+    const run = (fn) => () => {
+      closeDialog();
+      fn();
+    };
+    $('batchDrawBtn').onclick = run(() => {
+      batchDraw = !batchDraw;
+      lastPoint = null;
+      syncUI();
+      toast(
+        batchDraw ? 'Drawing on selected frames. Escape to stop.' : 'Drawing on current frame and links.'
+      );
+    });
+    $('linkBtn').onclick = linkDialog;
+    $('unlinkBtn').onclick = run(unlinkSelection);
+    for (const btn of $$('[data-batch]'))
+      btn.onclick = run(() => transformPixels(btn.dataset.batch, 'selected'));
+    $('moreTransforms').onclick = run(() => {
+      $('adjustScope').value = 'selected';
+      updateAdjustImpact();
+      showPanel('adjust');
+    });
+    $('setHolds').onclick = () => {
+      const ms = +$('batchHold').value;
+      if (!Number.isInteger(ms) || ms < 10 || ms > 10000)
+        return fail('Enter a hold of 10–10000 milliseconds.');
+      closeDialog();
+      setHolds(ms);
+    };
+    $('makeClip').onclick = () => clipDialog(null, selectedFrames());
+    $('copyFrames').onclick = run(duplicateSelected);
+    $('reverseSelected').onclick = run(reverseSelected);
+    $('deleteSelected').onclick = run(() => deleteFrames(selectedFrames()));
+  }
   function addFrame(duplicate = false) {
     edit(duplicate ? 'Duplicate frame' : 'Add blank frame', () => {
       budget(project.width, project.height, project.frames.length + 1, project.layers.length);
-      let f = blankFrame(project, project.frames[activeFrame].duration);
-      if (duplicate) {
-        f = {
-          ...project.frames[activeFrame],
-          id: uid(),
-          cels: Object.fromEntries(
-            Object.entries(project.frames[activeFrame].cels).map(([k, v]) => [k, copyPixels(v)])
-          ),
-        };
-      }
-      insertFrame(f);
+      const src = project.frames[activeFrame];
+      insertFrame(duplicate ? copyFrame(src) : blankFrame(project, src.duration));
     });
     $('frames').children[activeFrame]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
-  function clipDialog(clip = null) {
+  function clipDialog(clip = null, indices = null) {
     stopPlayback();
     const last = project.frames.length;
-    const from = clip ? clip.from : activeFrame,
-      to = clip ? clip.to : last - 1;
+    const from = clip ? clip.from : (indices?.[0] ?? activeFrame),
+      to = clip ? clip.to : (indices?.at(-1) ?? last - 1);
     dialog(
       clip ? 'Edit clip' : 'New animation clip',
       `
@@ -5708,26 +6440,36 @@ dialog::backdrop {
     selection = lastPoint = null;
   }
   function deleteFrame() {
-    if (project.frames.length <= 1) return;
     stopPlayback();
-    const removed = project.clips.filter((c) => c.from === activeFrame && c.to === activeFrame);
-    const warning = removed.length ? ' This also removes ' + removed.length + ' single-frame clip(s).' : '';
+    deleteFrames([activeFrame]);
+  }
+  function deleteFrames(indices) {
+    if (indices.length >= project.frames.length) return;
+    // prefix[i] is the new position of the boundary immediately before i.
+    const removed = new Set(indices),
+      prefix = [0];
+    project.frames.forEach((_, i) => prefix.push(prefix[i] + (removed.has(i) ? 0 : 1)));
+    const clips = project.clips
+      .map((c) => ({ ...c, from: prefix[c.from], to: prefix[c.to + 1] - 1 }))
+      .filter((c) => c.from <= c.to);
+    const lost = project.clips.length - clips.length,
+      many = indices.length > 1;
+    const warning = lost ? ' This also removes ' + lost + ' empty clip(s).' : '';
     confirmAction(
-      'Delete this frame?',
-      `Frame ${activeFrame + 1} will be removed from every layer.${warning}`,
+      many ? 'Delete selected frames?' : 'Delete this frame?',
+      (many ? indices.length + ' frames' : 'Frame ' + (activeFrame + 1)) +
+        ' will be removed from every layer.' +
+        warning,
       () =>
-        edit('Delete frame', () => {
-          project.clips = project.clips.filter((c) => !removed.includes(c));
-          for (const c of project.clips) {
-            if (activeFrame < c.from) c.from--;
-            if (activeFrame <= c.to) c.to--;
-          }
-          project.frames.splice(activeFrame, 1);
-          const clip = project.clips.find((c) => c.name === currentClip);
-          activeFrame = Math.min(activeFrame, clip?.to ?? project.frames.length - 1);
-          selection = lastPoint = null;
+        edit(many ? 'Delete frames' : 'Delete frame', () => {
+          project.clips = clips;
+          project.frames = project.frames.filter((_, i) => !removed.has(i));
+          const clip = clips.find((c) => c.name === currentClip);
+          const next = Math.min(prefix[activeFrame], clip?.to ?? project.frames.length - 1);
+          chooseFrames([next], next);
+          selection = null;
         }),
-      'Delete frame'
+      many ? 'Delete frames' : 'Delete frame'
     );
   }
   function frameDialog(i) {
@@ -5765,9 +6507,10 @@ dialog::backdrop {
         ? { ...original, id: uid(), name: original.name + ' copy', locked: false }
         : newLayer('Layer ' + (project.layers.length + 1));
       project.layers.splice(i + 1, 0, l);
+      const clone = mapDrawings(copyPixels);
       for (const f of project.frames)
         f.cels[l.id] = duplicate
-          ? copyPixels(f.cels[original.id])
+          ? clone(f.cels[original.id])
           : new Uint8ClampedArray(project.width * project.height * 4);
       activeLayer = l.id;
       selection = null;
@@ -5808,7 +6551,18 @@ dialog::backdrop {
     if (top.blend !== 'source-over' || lower.blend !== 'source-over')
       return fail('Merge down requires Normal blend on both layers to preserve appearance.');
     edit('Merge layers', () => {
+      // Only identical pairs can keep sharing the flattened result.
+      const merged = new Map();
       for (const f of project.frames) {
+        const a = f.cels[lower.id],
+          b = f.cels[top.id];
+        if (!merged.has(a)) merged.set(a, new Map());
+        const pairs = merged.get(a);
+        if (pairs.has(b)) {
+          f.cels[lower.id] = pairs.get(b);
+          delete f.cels[top.id];
+          continue;
+        }
         const c = makeCanvas(project.width, project.height),
           g = c.getContext('2d');
         g.globalAlpha = lower.opacity;
@@ -5816,6 +6570,7 @@ dialog::backdrop {
         g.globalAlpha = top.opacity;
         g.drawImage(imageCanvas(f.cels[top.id], project.width, project.height), 0, 0);
         f.cels[lower.id] = readPixels(c);
+        pairs.set(b, f.cels[lower.id]);
         delete f.cels[top.id];
       }
       lower.opacity = 1;
@@ -5837,16 +6592,30 @@ dialog::backdrop {
     return best;
   }
   const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-  function transformPixels(kind) {
+  function adjustmentFrames(scope) {
+    if (scope === 'all') return project.frames.map((_, i) => i);
+    return scope === 'selected' ? selectedFrames() : [activeFrame];
+  }
+  function updateAdjustImpact() {
+    const indices = adjustmentFrames($('adjustScope').value);
+    const extra = affectedFrames(indices).length - indices.length;
+    const hint = $('adjustImpact');
+    hint.textContent =
+      indices.length +
+      (indices.length === 1 ? ' frame' : ' frames') +
+      (extra ? ' + ' + extra + ' linked outside this scope' : '') +
+      (selection ? ' · pixel selection only' : ' · entire drawing');
+    hint.style.color = extra ? 'var(--accent)' : '';
+  }
+  function transformPixels(kind, scope = $('adjustScope').value) {
     if (!canPaint()) return;
     stopPlayback();
-    const scope = $('adjustScope').value,
-      indices = scope === 'all' ? project.frames.map((_, i) => i) : [activeFrame];
+    const indices = adjustmentFrames(scope);
     const action = () =>
       edit(kind === 'clear' ? 'Clear pixels' : 'Transform ' + kind, () => {
         const r = areaRect(),
           pal = project.palette.map(rgb);
-        for (const fi of indices) {
+        for (const fi of uniqueFrames(indices)) {
           const src = copyPixels(cel(fi)),
             data = cel(fi),
             patch = regionPixels(src, r);
@@ -5918,7 +6687,7 @@ dialog::backdrop {
     if (kind === 'clear')
       confirmAction(
         'Clear pixels?',
-        `Clear ${selection ? 'the selected area' : 'all pixels'} on the active layer in ${indices.length} frame(s)?`,
+        `Clear ${selection ? 'the selected area' : 'all pixels'} on the active layer in ${affectedFrames(indices).length} frame(s), including links?`,
         action,
         'Clear pixels'
       );
@@ -5928,21 +6697,20 @@ dialog::backdrop {
     budget(w, h, project.frames.length, project.layers.length);
     const ow = project.width,
       oh = project.height;
-    for (const f of project.frames)
-      for (const l of project.layers) {
-        const src = f.cels[l.id],
-          out = new Uint8ClampedArray(w * h * 4);
-        const ox = anchor === 'center' ? Math.floor((w - ow) / 2) : 0,
-          oy = anchor === 'center' ? Math.floor((h - oh) / 2) : 0;
-        for (let y = 0; y < h; y++)
-          for (let x = 0; x < w; x++) {
-            const sx = mode === 'scale' ? Math.min(ow - 1, Math.floor((x * ow) / w)) : x - ox,
-              sy = mode === 'scale' ? Math.min(oh - 1, Math.floor((y * oh) / h)) : y - oy;
-            if (sx >= 0 && sy >= 0 && sx < ow && sy < oh)
-              out.set(src.subarray((sy * ow + sx) * 4, (sy * ow + sx) * 4 + 4), (y * w + x) * 4);
-          }
-        f.cels[l.id] = out;
-      }
+    const resize = mapDrawings((src) => {
+      const out = new Uint8ClampedArray(w * h * 4);
+      const ox = anchor === 'center' ? Math.floor((w - ow) / 2) : 0,
+        oy = anchor === 'center' ? Math.floor((h - oh) / 2) : 0;
+      for (let y = 0; y < h; y++)
+        for (let x = 0; x < w; x++) {
+          const sx = mode === 'scale' ? Math.min(ow - 1, Math.floor((x * ow) / w)) : x - ox,
+            sy = mode === 'scale' ? Math.min(oh - 1, Math.floor((y * oh) / h)) : y - oy;
+          if (sx >= 0 && sy >= 0 && sx < ow && sy < oh)
+            out.set(src.subarray((sy * ow + sx) * 4, (sy * ow + sx) * 4 + 4), (y * w + x) * 4);
+        }
+      return out;
+    });
+    for (const f of project.frames) for (const l of project.layers) f.cels[l.id] = resize(f.cels[l.id]);
     project.width = w;
     project.height = h;
     selection = null;
@@ -5994,8 +6762,8 @@ dialog::backdrop {
       `Crop all frames and layers to the ${r.w} × ${r.h} selection?`,
       () => {
         edit('Crop to selection', () => {
-          for (const f of project.frames)
-            for (const l of project.layers) f.cels[l.id] = regionPixels(f.cels[l.id], r);
+          const crop = mapDrawings((src) => regionPixels(src, r));
+          for (const f of project.frames) for (const l of project.layers) f.cels[l.id] = crop(f.cels[l.id]);
           project.width = r.w;
           project.height = r.h;
           selection = null;
@@ -6560,6 +7328,7 @@ dialog::backdrop {
   function serializeProject(p = project) {
     return {
       ...p,
+      links: linkGroups(p),
       palette: [...p.palette],
       layers: p.layers.map((l) => ({ ...l })),
       clips: p.clips.map((c) => ({ ...c })),
@@ -6568,6 +7337,29 @@ dialog::backdrop {
         cels: Object.fromEntries(Object.entries(f.cels).map(([id, pixels]) => [id, toBase64(pixels)])),
       })),
     };
+  }
+  // Files keep a full v1 image in every cel. Reject contradictory link metadata
+  // before adopting any drawing, so a damaged file can never discard a pose.
+  function restoreLinks(groups, layers, frames) {
+    if (!Array.isArray(groups) || groups.length > (layers.length * frames.length) / 2)
+      throw Error('Invalid linked cel groups.');
+    const byId = new Map(frames.map((f) => [f.id, f]));
+    const claimed = new Map(layers.map((l) => [l.id, new Set()]));
+    for (const group of groups) {
+      const id = group?.layer,
+        members = group?.frames;
+      if (!claimed.has(id) || !Array.isArray(members) || members.length < 2 || members.length > frames.length)
+        throw Error('Invalid linked cel layer or group size.');
+      let source;
+      for (const key of members) {
+        if (!byId.has(key) || claimed.get(id).has(key)) throw Error('Unknown or repeated linked frame.');
+        claimed.get(id).add(key);
+        const cels = byId.get(key).cels;
+        source ??= cels[id];
+        if (!samePixels(cels[id], source)) throw Error('Linked cels must contain identical pixels.');
+        cels[id] = source;
+      }
+    }
   }
   function validateProject(raw) {
     if (!raw || raw.format !== 'pixel-forge' || raw.version !== 1)
@@ -6599,6 +7391,9 @@ dialog::backdrop {
         blend: l.blend,
       };
     });
+    // Structured clone (IndexedDB) retains object identity. Never infer links
+    // from identical base64 strings or from references across different layers.
+    const copies = new Map(layers.map((l) => [l.id, mapDrawings(copyPixels)]));
     const length = w * h * 4,
       frames = raw.frames.map((f) => {
         if (!f || !validId(f.id) || frameIds.has(f.id) || !f.cels)
@@ -6611,11 +7406,12 @@ dialog::backdrop {
           const source = f.cels[l.id];
           if (source instanceof Uint8ClampedArray || source instanceof Uint8Array) {
             if (source.length !== length) throw Error('Pixel buffer dimensions do not match.');
-            cels[l.id] = new Uint8ClampedArray(source);
+            cels[l.id] = raw.links === undefined ? copies.get(l.id)(source) : copyPixels(source);
           } else cels[l.id] = fromBase64(source, length);
         }
         return { id: f.id, name: String(f.name || '').slice(0, 80), duration: f.duration, cels };
       });
+    if (raw.links !== undefined) restoreLinks(raw.links, layers, frames);
     if (
       !Array.isArray(raw.palette) ||
       raw.palette.length < 1 ||
@@ -6651,10 +7447,12 @@ dialog::backdrop {
     button.textContent = label;
     button.onclick = action;
   }
-  function noRecovery(reason) {
+  function noRecovery(reason, keepLibrary = false) {
     storageReady = false;
-    db?.close();
-    db = null;
+    if (!keepLibrary) {
+      db?.close();
+      db = null;
+    }
     recoveryStatus('Save files manually', 'Recovery off · Save', saveProject);
     $('recoveryAction').title = reason + ' Download this project to keep your work.';
     toast($('recoveryAction').title, true);
@@ -6790,7 +7588,7 @@ dialog::backdrop {
       storageReady = true;
       if (sessionEdits) scheduleAutosave();
     } catch (error) {
-      noRecovery('Could not open browser recovery.');
+      noRecovery('Could not open browser recovery.', !!db);
     }
   }
   function scheduleAutosave() {
@@ -6843,6 +7641,338 @@ dialog::backdrop {
     });
     return savePending;
   }
+  // Keep the small catalogue separate from the editable documents. Every mutation
+  // compares the displayed revision and writes all affected keys in one transaction.
+  const libraryIndex = 'library:v1:item:',
+    libraryCopies = 'library:v1:copy:',
+    versionLimit = 5;
+
+  function libraryTransaction(action, item, name, version) {
+    return new Promise((resolve, reject) => {
+      const reading = action === 'list' || action === 'open';
+      // Freeze the requested version before the asynchronous catalogue read.
+      const copy = action === 'save' ? cloneProject(project) : null;
+      const thumb = copy ? makeCanvas(48, 48) : null;
+      if (copy) drawThumb(thumb, composite(0));
+      const tx = db.transaction('projects', reading ? 'readonly' : 'readwrite');
+      const store = tx.objectStore('projects');
+      const catalogue = store.getAll(IDBKeyRange.bound(libraryIndex, libraryIndex + '\uffff'));
+      const result = {};
+      let failure, documentRequest;
+      tx.oncomplete = () => resolve({ ...result, document: documentRequest?.result });
+      tx.onabort = () => reject(failure || tx.error || Error('Storage interrupted. Please try again.'));
+      catalogue.onsuccess = () => {
+        try {
+          const rows = (result.rows = catalogue.result);
+          if (action === 'list') return;
+          const row = item ? rows.find((r) => r.id === item.id) : { id: uid(), versions: [], trash: false };
+          if (!row || row.revision !== item?.revision) {
+            result.stale = true;
+            return;
+          }
+          const key = libraryIndex + row.id,
+            copyKey = (id) => libraryCopies + row.id + ':' + id;
+          if (action === 'open') {
+            documentRequest = store.get(copyKey(version.id));
+            return;
+          }
+          if (action === 'erase') {
+            for (const v of row.versions) store.delete(copyKey(v.id));
+            store.delete(key);
+            rows.splice(rows.indexOf(row), 1);
+            return;
+          }
+          if (action === 'trash') row.trash = true;
+          if (action === 'restore') row.trash = false;
+          if (!row.trash) {
+            const taken = (value) =>
+              rows.some((r) => !r.trash && r.id !== row.id && r.name.toLowerCase() === value.toLowerCase());
+            const title = name || row.name;
+            if (taken(title) && action !== 'restore')
+              throw Error('Name already used. Choose a different name or Update that project.');
+            row.name = title;
+            // Another project may have taken this name while it was in Trash.
+            for (let i = 2; taken(row.name); i++) row.name = title.slice(0, 72) + ' (' + i + ')';
+          }
+          row.updated = Date.now();
+          row.revision = uid();
+          if (action === 'save') {
+            const p = copy;
+            p.name = row.name;
+            const head = {
+              id: uid(),
+              number: (row.versions[0]?.number || 0) + 1,
+              saved: row.updated,
+              width: p.width,
+              height: p.height,
+              frames: p.frames.length,
+              layers: p.layers.length,
+            };
+            row.thumbnail = thumb.toDataURL('image/png');
+            row.versions.unshift(head);
+            store.put(p, copyKey(head.id));
+            if (row.versions.length > versionLimit) store.delete(copyKey(row.versions.pop().id));
+            if (!item) rows.push(row);
+          }
+          store.put(row, key);
+        } catch (error) {
+          failure = error;
+          tx.abort();
+        }
+      };
+    });
+  }
+
+  function libraryDialog() {
+    if (busy) return;
+    finishInteraction();
+    dialog(
+      'Project library',
+      `<div id="library">
+      <div id="libraryNotice" role="status"></div>
+      <div id="librarySafety" class="lib-actions"><span>Opening replaces your canvas and browser recovery.</span>
+        <button id="libraryBackup" type="button">Download current</button>
+      </div>
+      <div id="libraryPage"></div></div>`,
+      '',
+      null,
+      true
+    );
+    const root = $('library'),
+      page = $('libraryPage'),
+      notice = $('libraryNotice');
+    $('libraryBackup').onclick = saveProject;
+    const live = () => root.isConnected && $('modal').open;
+    const date = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+    const describe = (v) =>
+      `${v.width} × ${v.height} · ${v.frames} frame${v.frames === 1 ? '' : 's'} · ${v.layers} layer${v.layers === 1 ? '' : 's'}`;
+    let items = [],
+      query = '',
+      trash = false;
+
+    function message(text = '', error = false) {
+      notice.textContent = text;
+      notice.classList.toggle('warning', error);
+      $('modalBody').scrollTop = 0;
+    }
+    function unavailable() {
+      $('librarySafety').hidden = true;
+      message('The local library is unavailable. Download your project to keep your work.', true);
+      page.innerHTML = `<div class="lib-actions">
+        <button id="libraryRetry" type="button">Retry</button>
+        <button id="libraryDownload" type="button" class="primary">Save project to file</button></div>`;
+      $('libraryRetry').onclick = () => run('list');
+      $('libraryDownload').onclick = saveProject;
+    }
+    async function run(action, item, name, version) {
+      if (page.inert) return;
+      if (!db) return unavailable();
+      page.inert = true;
+      message('Working…');
+      try {
+        const result = await libraryTransaction(action, item, name, version);
+        if (!live()) return;
+        items = result.rows.sort((a, b) => b.updated - a.updated);
+        if (result.stale) {
+          list();
+          message(
+            'This project changed in another tab. The list has been refreshed. Please review it first.',
+            true
+          );
+          return;
+        }
+        if (action === 'open') {
+          const p = validateProject(result.document);
+          p.name = item.name;
+          setProject(p, 'Open library project');
+          closeDialog();
+          toast('Opened ' + item.name + ' · v' + version.number + '. Undo to return to your previous work.');
+          return;
+        }
+        if (['save', 'restore', 'rename'].includes(action)) query = '';
+        if (action === 'restore') trash = false;
+        list();
+        const verbs = { save: 'Saved', restore: 'Restored', rename: 'Renamed' };
+        if (verbs[action]) message(verbs[action] + ' in this browser.');
+        if (action === 'trash') message('Moved to Trash. Choose Trash to restore it.');
+        if (action === 'erase') message('Project and all its versions deleted.');
+      } catch (error) {
+        if (!live()) return;
+        if (action === 'list' || !db) return unavailable();
+        if (action === 'open')
+          message('Could not open this version. Try another version. Your work is unchanged.', true);
+        else if (error.name === 'QuotaExceededError')
+          message(
+            'Browser storage is full. Download your work or delete unneeded projects from Trash.',
+            true
+          );
+        else
+          message(
+            error.name === 'Error' ? error.message : 'Storage failed. Nothing was changed. Please try again.',
+            true
+          );
+      } finally {
+        page.inert = false;
+        if (live() && action === 'list' && matchMedia('(pointer: fine)').matches) {
+          const input = $(items.length ? 'librarySearch' : 'libraryName');
+          input?.focus();
+          input?.select();
+        }
+      }
+    }
+
+    function nameField(item) {
+      const title = item ? item.name : project.name;
+      return `<div class="lib-actions">
+        <input id="libraryName" maxlength="80" aria-label="Library project name" value="${esc(title)}">
+        <button type="button" id="librarySave" class="primary">${item ? 'Rename' : 'Save as new'}</button>
+      </div>`;
+    }
+    function wireName(item) {
+      const input = $('libraryName');
+      const submit = () => {
+        const name = input.value.trim();
+        if (!name) {
+          message('Enter a project name.', true);
+          input.focus();
+          return;
+        }
+        run(item ? 'rename' : 'save', item, name);
+      };
+      $('librarySave').onclick = submit;
+      input.onkeydown = (e) => {
+        if (e.key === 'Enter' && !e.isComposing) {
+          e.preventDefault();
+          submit();
+        }
+      };
+    }
+
+    function list() {
+      message();
+      $('librarySafety').hidden = trash;
+      const others = items.filter((item) => item.trash !== trash).length;
+      page.innerHTML = `${trash ? '<h3>Trash</h3>' : nameField()}
+        <p class="muted">${
+          trash
+            ? 'Trashed projects still use browser storage until permanently deleted.'
+            : 'Saved in this browser. Use Details to rename, open earlier versions or move a project to Trash.'
+        }</p>
+        <div class="lib-actions">
+          <input id="librarySearch" type="search" aria-label="Search projects" placeholder="Search projects" value="${esc(query)}">
+          <button type="button" id="libraryTrash">${trash ? 'Projects' : 'Trash'} (${others})</button>
+        </div><div id="libraryRows"></div>`;
+      if (!trash) wireName();
+      $('libraryTrash').onclick = () => {
+        query = '';
+        trash = !trash;
+        list();
+        $('librarySearch').focus();
+      };
+      $('librarySearch').oninput = (e) => {
+        query = e.target.value;
+        rows();
+      };
+      $('librarySearch').onkeydown = (e) => {
+        if (e.key === 'Enter') e.preventDefault();
+      };
+      rows();
+    }
+
+    function rows() {
+      const visible = items.filter(
+        (item) => item.trash === trash && item.name.toLowerCase().includes(query.trim().toLowerCase())
+      );
+      const container = $('libraryRows');
+      if (!visible.length) {
+        container.textContent = query
+          ? 'No matching projects.'
+          : trash
+            ? 'Trash is empty.'
+            : 'Use Save as new to keep your first project here.';
+        return;
+      }
+      container.innerHTML = visible
+        .map(
+          (item) => `<div class="lib-item">
+        <img alt="" width="48" height="48" loading="lazy" src="${/^data:image\/png;base64,[\w+/=]+$/.test(item.thumbnail) ? item.thumbnail : ''}">
+        <div><strong>${esc(item.name)}</strong><small>${esc(describe(item.versions[0]))}</small>
+          <small>${esc(date.format(item.updated))} · v${esc(item.versions[0].number)}</small></div>
+        <div class="lib-actions">${
+          trash
+            ? `<button type="button" data-action="restore">Restore</button>
+          <button type="button" data-action="erase" class="lib-danger">Delete…</button>`
+            : `<button type="button" data-action="open">Open</button>
+          <button type="button" data-action="save">Update…</button>
+          <button type="button" data-action="details">Details</button>`
+        }</div>
+        </div>`
+        )
+        .join('');
+      for (const [i, node] of [...container.children].entries()) {
+        const item = visible[i];
+        node.setAttribute('role', 'group');
+        node.setAttribute('aria-label', item.name);
+        node.onclick = (e) => {
+          const action = e.target.dataset.action;
+          if (action === 'details') details(item);
+          if (action === 'open') run('open', item, null, item.versions[0]);
+          if (action === 'restore') run('restore', item);
+          if (action === 'save' || action === 'erase') confirmChange(item, action);
+        };
+      }
+    }
+
+    function details(item) {
+      message();
+      page.innerHTML = `<button type="button" id="libraryBack">← Projects</button>
+        <h3>Project name</h3>${nameField(item)}
+        <h3>Versions</h3>
+        <p class="muted">Opening a version leaves this history intact. Use Update to save changes.
+          The latest ${versionLimit} versions are kept.</p>
+        ${item.versions
+          .map(
+            (v) => `<div class="lib-version">
+          <div><strong>v${esc(v.number)} · ${esc(date.format(v.saved))}</strong>
+          <small>${esc(describe(v))}</small></div>
+          <button type="button" aria-label="Open version ${esc(v.number)}">Open</button>
+        </div>`
+          )
+          .join('')}
+        <button type="button" id="libraryRemove" class="lib-danger">Move to Trash</button>`;
+      $('libraryBack').onclick = list;
+      wireName(item);
+      page.querySelectorAll('.lib-version button').forEach((button, i) => {
+        button.onclick = () => run('open', item, null, item.versions[i]);
+      });
+      $('libraryRemove').onclick = () => run('trash', item);
+      $('libraryBack').focus();
+    }
+
+    function confirmChange(item, action) {
+      message();
+      const erase = action === 'erase';
+      const warning =
+        item.versions.length === versionLimit
+          ? 'The oldest version will be removed.'
+          : 'You can still open the previous version in Details.';
+      page.innerHTML = `<h3>${erase ? 'Permanently delete' : 'Update'} “${esc(item.name)}”?</h3>
+        <p>${
+          erase
+            ? 'All saved versions will be deleted. This cannot be undone.'
+            : 'Save the open project “' + esc(project.name) + '” as a new version of this entry? ' + warning
+        }</p>
+        <div class="lib-actions"><button type="button" id="libraryCancel">Cancel</button>
+          <button type="button" id="libraryConfirm" class="${erase ? 'lib-danger' : 'primary'}">
+          ${erase ? 'Delete forever' : 'Save version'}</button></div>`;
+      $('libraryCancel').onclick = list;
+      $('libraryConfirm').onclick = () => run(action, item);
+      $('libraryCancel').focus();
+    }
+
+    run('list');
+  }
+
   function download(blob, name) {
     const url = URL.createObjectURL(blob),
       a = document.createElement('a');
@@ -6861,7 +7991,7 @@ dialog::backdrop {
       );
       modified = false;
       updateWorkbench();
-      toast('Project downloaded with layers, clips, palette and timing.');
+      toast('Downloaded your editable project with layers, links, clips and timing.');
     } catch (e) {
       fail('Could not save project: ' + e.message);
     }
@@ -7645,7 +8775,7 @@ dialog::backdrop {
       })),
       meta: {
         app: 'Pixel Forge',
-        version: '1.2',
+        version: '1.3',
         image,
         format: 'RGBA8888',
         size: { w, h },
@@ -7893,12 +9023,14 @@ dialog::backdrop {
       `
  <div class="help-grid"><div><h3>Start here</h3>
  <div class="help-step"><b>1</b><div><strong>Make a sprite</strong><p>Edit the example, use New for a blank canvas, or Generate for an editable recipe. Open imports images, sheets and saved projects.</p></div></div>
- <div class="help-step"><b>2</b><div><strong>Give it another pose</strong><p>Duplicate a frame, change a few pixels, then press Space. Turn on onion skin to compare nearby poses. Hold is the selected frame’s duration in milliseconds.</p></div></div>
- <div class="help-step"><b>3</b><div><strong>Save the work. Export the result.</strong><p>Save downloads the editable project, including layers and timings. Export makes a finished image or animation. You usually need both.</p></div></div>
+ <div class="help-step"><b>2</b><div><strong>Give it another pose</strong><p>Duplicate a frame, change a few pixels, then press Space. Turn on onion skin to compare nearby poses. Hold sets the duration of all selected frames in milliseconds.</p></div></div>
+ <div class="help-step"><b>3</b><div><strong>Save the work. Export the result.</strong><p>Library keeps named copies and five versions per project here. Save downloads a complete editable file. Export makes the finished artwork.</p></div></div>
  <div class="note warm"><strong>Recovery is not a backup.</strong> It belongs to this browser and site, and can disappear. Download project files regularly. If another tab saves first, choose Review recovery to open its copy or explicitly replace it.</div>
  </div><div><h3>Everyday shortcuts</h3>
  ${[
    ['Find any action', 'Ctrl+K'],
+   ['Local project library', 'Ctrl+Shift+S'],
+   ['Edit multiple frames', 'Shift+F'],
    ['Pencil / Eraser', 'B / E'],
    ['Fill / Sample color', 'G / I'],
    ['Select / Move / Pan', 'M / V / H'],
@@ -7915,9 +9047,9 @@ dialog::backdrop {
  <p class="muted">On macOS, use Cmd instead of Ctrl. Scroll to zoom; middle-drag to pan. Alt samples a color while drawing.</p>
  </div></div>
  <details class="help-section"><summary>Which export should I use?</summary><dl class="format-guide"><dt>PNG</dt><dd>A single, crisp sprite: exports the current frame.</dd><dt>Sprite sheet</dt><dd>For games: a ZIP with PNG sheet and JSON atlas, including timing.</dd><dt>GIF</dt><dd>Easy-to-share animation. Limited colors and on/off transparency.</dd><dt>APNG</dt><dd>Animation with full color and partial transparency.</dd><dt>PNG frames</dt><dd>For another editor: a ZIP of separate frames and timing JSON.</dd></dl><p>Canvas surfaces, rulers, grid and onion skin are view-only. They never appear in exports.</p></details>
- <details class="help-section"><summary>Clips, selection, layers and precise editing</summary><p>Use <strong>Clips</strong> beside Loop to name a frame range. Space plays that range. Pick a frame outside it to return to the whole timeline. Export a clip separately or keep all ranges in the atlas.</p><p>Select (M) marks a rectangle. Copy, cut and paste affect only the active layer, using the editor’s internal clipboard. Move (V) drags a selection or the whole cel; arrows nudge one pixel, Shift+arrows ten. Ctrl+A selects all; Escape clears a selection or cancels a stroke.</p><p>Line / rectangle / ellipse: L / U / O. Shift constrains lines and shapes. Shift-click with Pencil connects to the previous point. [ and ] change brush size; + and − zoom; Ctrl+G toggles the pixel grid.</p><p>Layers share visibility, opacity and order across every frame. Pixels remain independent in each frame. Use arrows to browse layer controls, then Enter or Space to activate one. On a layer name, press F2 or double-click to rename it. Press Enter on a frame for its name and timing. Drag frames to reorder, or use “Move frame earlier/later” in Find an action. Frame hold bars compare duration with the longest frame.</p></details>
- <details class="help-section"><summary>Limits and troubleshooting</summary><p>Canvas: 1–256 pixels per side. Up to 128 frames and 16 layers, within a 16 MB pixel budget. Undo is bounded to 80 steps / about 48 MB. Large exports are capped at 32 megapixels.</p><p>Cannot draw? Show and unlock the active layer, then clear any unwanted selection. A recipe replaces the timeline; Undo restores it. Rotations stay inside the current bounds, so non-square regions can clip.</p><p>Generation is procedural, not AI. When the browser detects multiple frames, Import animation creates one editable layer with decoded holds. Stills and sprite sheets work without a native animation decoder. There is no native Aseprite/PSD import, skeletal rigging, audio or video export.</p><p>On touchscreens, use Pan and the zoom buttons; Panels opens properties. Pinch gestures are not implemented. Reduced-motion settings pause automatic recipe previews, not animations you deliberately play.</p><button type="button" id="diagnosticsBtn">Run internal checks</button></details>
- <p class="muted tiny">PIXEL FORGE 1.2 · One HTML file · No external libraries or uploads</p>`,
+ <details class="help-section"><summary>Clips, selection, layers and precise editing</summary><p>Use <strong>Clips</strong> beside Loop to name a frame range. Space plays that range. Pick a frame outside it to return to the whole timeline. Export a clip separately or keep all ranges in the atlas.</p><p>Select (M) marks a rectangle. Copy, cut and paste affect only the active layer, using the editor’s internal clipboard. Move (V) drags a selection or the whole cel; arrows nudge one pixel, Shift+arrows ten. Ctrl+A selects all; Escape clears a selection or cancels a stroke.</p><p>Line / rectangle / ellipse: L / U / O. Shift constrains lines and shapes. Shift-click with Pencil connects to the previous point. [ and ] change brush size; + and − zoom; Ctrl+G toggles the pixel grid.</p><p>Layers share visibility, opacity and order across every frame. Cels start independent. Select frames with Shift or Ctrl/Cmd-click, or tap Frames. Link cels shares one drawing on the active layer. Chain numbers identify its first frame. Unlink detaches selected drawings. Draw on selected applies a gesture to each independent drawing once. Escape stops drawing together. Duplicate makes independent copies. Use arrows to browse layer controls, then Enter or Space to activate one. On a layer name, press F2 or double-click to rename it. Press Enter on a frame for its name and timing. Drag frames to reorder, or use “Move frame earlier/later” in Find an action. Frame hold bars compare duration with the longest frame.</p></details>
+ <details class="help-section"><summary>Storage, limits and troubleshooting</summary><p>Library → Save as new keeps a named copy in this browser. Update adds a version to an existing project. Details opens previous versions, renames or moves to Trash. Opening replaces the current canvas and recovery slot. Download your work first. Trash keeps using browser space until permanent deletion.</p><p>Canvas: 1–256 pixels per side. Up to 128 frames and 16 layers, within a 16 MB pixel budget. Undo is bounded to 80 steps / about 48 MB. Large exports are capped at 32 megapixels.</p><p>Cannot draw? Show and unlock the active layer, then clear any unwanted selection. A recipe replaces the timeline; Undo restores it. Rotations stay inside the current bounds, so non-square regions can clip.</p><p>Generation is procedural, not AI. When the browser detects multiple frames, Import animation creates one editable layer with decoded holds. Stills and sprite sheets work without a native animation decoder. There is no native Aseprite/PSD import, skeletal rigging, audio or video export.</p><p>On touchscreens, use Pan and the zoom buttons; Panels opens properties. Pinch gestures are not implemented. Reduced-motion settings pause automatic recipe previews, not animations you deliberately play.</p><button type="button" id="diagnosticsBtn">Run internal checks</button></details>
+ <p class="muted tiny">PIXEL FORGE 1.3 · One HTML file · No external libraries or uploads</p>`,
       '',
       null,
       true
@@ -7951,8 +9083,16 @@ dialog::backdrop {
       e.preventDefault();
       if (pointer) cancelGesture();
       else if (playing) stopPlayback();
-      else if (selection) deselect();
-      else if ($('inspector').classList.contains('open')) $('closePanelsBtn').click();
+      else if (batchDraw) {
+        batchDraw = false;
+        lastPoint = null;
+        syncUI();
+        toast('Drawing on current frame and links.');
+      } else if (selection) deselect();
+      else if (selectedIds.size > 1) {
+        chooseFrames([activeFrame]);
+        syncUI();
+      } else if ($('inspector').classList.contains('open')) $('closePanelsBtn').click();
       return;
     }
     if (pointer) return;
@@ -7970,7 +9110,7 @@ dialog::backdrop {
         redo();
       } else if (k === 's') {
         e.preventDefault();
-        saveProject();
+        e.shiftKey ? libraryDialog() : saveProject();
       } else if (k === 'o') {
         e.preventDefault();
         $('fileInput').click();
@@ -8027,7 +9167,7 @@ dialog::backdrop {
       setColor(fg);
       $('bgColor').value = bg;
     } else if (k === 'q') toggleOnion();
-    else if (k === 'f') fitCanvas();
+    else if (k === 'f') e.shiftKey ? multiDialog() : fitCanvas();
     else if (k === '1') {
       zoom = 1;
       autoFit = false;
@@ -8203,6 +9343,8 @@ dialog::backdrop {
   $('newBtn').onclick = newDialog;
   $('openBtn').onclick = () => $('fileInput').click();
   $('saveBtn').onclick = saveProject;
+  $('libraryBtn').onclick = () => libraryDialog();
+  $('multiBtn').onclick = multiDialog;
   $('exportBtn').onclick = exportDialog;
   $('helpBtn').onclick = helpDialog;
   $('undoBtn').onclick = $('mobileUndoBtn').onclick = undo;
@@ -8327,10 +9469,8 @@ dialog::backdrop {
     });
   };
   $('frameDuration').onchange = () => {
-    const duration = int($('frameDuration').value, 10, 10000);
-    edit('Frame duration', () => {
-      project.frames[activeFrame].duration = duration;
-    });
+    if ($('frameDuration').value) setHolds(int($('frameDuration').value, 10, 10000));
+    else syncUI();
   };
   $('applyFpsBtn').onclick = () => {
     const fps = int($('fpsInput').value, 1, 60);
@@ -8389,6 +9529,7 @@ dialog::backdrop {
     updateGeneratorPreview();
   };
   $('generateBtn').onclick = generateAction;
+  $('adjustScope').onchange = updateAdjustImpact;
   $$('[data-transform]').forEach((b) => (b.onclick = () => transformPixels(b.dataset.transform)));
   $('motionBtn').onclick = buildMotion;
   $('resizeBtn').onclick = resizeDialog;
@@ -8579,7 +9720,9 @@ dialog::backdrop {
         ? 'Layer hidden. Show it in Paint → Layers before drawing.'
         : playing
           ? 'Previewing animation. Press Space to pause and edit.'
-          : toolGuides[tool];
+          : batchDraw
+            ? 'Drawing on ' + selectedIds.size + ' frames + linked cels. Escape to stop.'
+            : toolGuides[tool];
     $('activeLayerBadge').title =
       `Editing ${l.name}, frame ${f + 1}${l.locked ? ' (locked)' : ''}${!l.visible ? ' (hidden)' : ''}`;
   }
@@ -8722,6 +9865,8 @@ dialog::backdrop {
       ['New blank canvas', 'newBtn', 'file', 'project create'],
       ['Open project or image', 'openBtn', 'folder', 'import sprite sheet'],
       ['Save editable project', 'saveBtn', 'save', 'backup download json'],
+      ['Local project library', 'libraryBtn', 'library', 'save versions trash browser storage restore'],
+      ['Edit multiple frames', 'multiBtn', 'clips', 'selection batch timing link unlink cels draw range'],
       ['Export artwork', 'exportBtn', 'export', 'png gif apng sprite sheet frames'],
       ['Undo', 'undoBtn', 'undo', 'history'],
       ['Redo', 'redoBtn', 'redo', 'history'],
@@ -8867,13 +10012,16 @@ dialog::backdrop {
   $('workspacePanelsBtn').onclick = toggleProperties;
 
   window.PixelForge = Object.freeze({
-    version: '1.2.0',
+    version: '1.3.0',
     limits: Object.freeze({ ...LIMITS }),
     getProject: () => serializeProject(),
     getState: () => ({
       activeFrame,
       currentClip,
       activeLayer,
+      selectedFrames: selectedFrames(),
+      linkedFrames: affectedFrames([activeFrame]),
+      batchDraw,
       selection: selection ? { ...selection } : null,
       tool,
       zoom,
@@ -8911,6 +10059,8 @@ dialog::backdrop {
       indexedDB: storageReady,
       compressionStream: typeof CompressionStream === 'function',
       pixelBytes: pixelBytes(project),
+      allocatedPixelBytes: allocatedBytes(project),
+      linkGroups: linkGroups(project).length,
       historyBytes,
       frames: project.frames.length,
       layers: project.layers.length,
