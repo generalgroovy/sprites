@@ -4,12 +4,12 @@
 
 [Open the editor](https://generalgroovy.web.app/play/sprites/) · [User guide](docs/GUIDE.md) · [Learn and rebuild](LEARNING.md) · [Development](docs/DEVELOPMENT.md) · [Verification](docs/TESTING.md)
 
-## Try a 30-second edit
+## Try a shared background
 
-1. Open the crystal example. Select frame 2, change **Hold** to 300 ms, and press **Space**.
-2. Pause and choose **Clips** beside Loop. Name frames 2–5 **Float**. Press **Space** to preview just those poses.
-3. Choose **Export → Animated PNG** and check **Frames**. Select Float or the whole timeline. The preview shows the size and duration.
-4. Choose **Save** for a separate, editable project including layers, clips and timings.
+1. On the crystal example, choose **Shadow** in Layers. Select frame 1, then Shift-click frame 4. On touchscreens choose **Frames…** and select a range.
+2. Open **4 selected → Link cels…**. Choose frame 1 as the source, review the replacement count and confirm. Draw a dot on the shadow layer. It appears on all four frames. Undo removes it everywhere in one step.
+3. Choose the **Crystal** layer and open **4 selected → Draw on selected**. Paint a highlight once across four different poses. Press **Escape** to stop drawing together.
+4. Save a named copy in **Library**. Use **Save** for an editable backup file. Export artwork or animation when ready.
 
 **Ctrl/Cmd+K** searches tools, panels, timing and export commands. **?** opens help. On a narrow screen, tap the foreground color to open Paint or use **Panels**. Select a frame outside a clip to return to the full timeline.
 
@@ -18,8 +18,8 @@
 | Area | What you can do |
 | --- | --- |
 | Canvas and tools | Draw mirrored strokes, sample, fill, select, move, use shapes, zoom and compare checker, dark or paper surfaces. Rulers and onion skin stay out of exports. |
-| Motion | Duplicate and reorder frames, set individual holds, name overlapping clips and preview Loop, Ping-pong or Once. Amber marks the editing frame and blue marks playback. |
-| Paint | Edit colors, palettes, layer order, visibility, opacity and blending. Layer settings apply across frames. |
+| Motion | Select ranges or individual frames, adjust holds, reverse poses, duplicate and delete. Name overlapping clips for playback and export. |
+| Paint | Edit colors, palettes, layer order, visibility, opacity and blending. Link a drawing across frames or paint on independent poses together. |
 | Generate | Start from six seeded, reproducible recipes. Each produces editable pixel layers. |
 | Adjust | Transform pixels, change colors, resize or build a motion loop from one pose. |
 
@@ -27,7 +27,8 @@
 
 | Output | Use |
 | --- | --- |
-| **Save** · `.spriteforge.json` | Resume editing with separate layers, frames, clips, palette and timing. |
+| **Library** · Ctrl/Cmd+Shift+S | Keep named projects and the latest five versions of each in this browser. Search, rename or recover items from Trash. |
+| **Save** · `.spriteforge.json` | Resume editing with separate layers, frames, links, clips, palette and timing. |
 | PNG | One visible frame, enlarged with nearest-neighbor sampling if requested. |
 | APNG or GIF | One clip or the entire animation. APNG keeps partial transparency. GIF trades color fidelity for compatibility. |
 | Sprite sheet + JSON | Game atlas with frame rectangles, holds, playback order and clip tags. |
@@ -35,12 +36,12 @@
 
 **Open** reads projects, still images and sprite sheets. Browsers with a compatible native decoder can also import animated GIF, APNG or WebP as a single editable layer with frame holds. When decoding is unavailable the editor retains the still and sheet options.
 
-Browser recovery is local to the current origin and may be cleared. If two tabs edit the same recovery slot, **Review recovery** lets you save your copy before resolving the conflict. Keep downloaded backups.
+Opening a library entry is undoable and replaces the working recovery slot. Save your current work first. Both library and recovery are local to the current origin and may be cleared. If two tabs edit the same recovery slot, **Review recovery** lets you save your copy before resolving the conflict. Keep downloaded backups.
 
 ## Run or study
 
 Open [index.html](index.html) directly or run `python -m http.server 8000 --bind 127.0.0.1` from this folder. Visit [localhost](http://127.0.0.1:8000/). The public copy is hosted on the portfolio's Firebase site. This repository's verification workflow runs tests only.
 
-Canvases support 1–256 pixels per side, up to 128 frames, 16 layers and 64 clips. Frames and layers share 16 MiB of raw pixel storage. [Interchange limits and troubleshooting](docs/GUIDE.md#troubleshooting-and-limits)
+Canvases support 1–256 pixels per side, up to 128 frames, 16 layers and 64 clips. The 16 MiB limit counts each frame and layer even for linked drawings. [Interchange limits and troubleshooting](docs/GUIDE.md#troubleshooting-and-limits)
 
-For the architecture, start with [one stroke and one animation](LEARNING.md). For version **1.2.0**, see the [browser and performance report](docs/TESTING.md).
+For the architecture, start with [one stroke and one animation](LEARNING.md). For version **1.3.0**, see the [browser and performance report](docs/TESTING.md).
