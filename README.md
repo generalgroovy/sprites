@@ -1,58 +1,46 @@
 # Pixel Forge
 
-**A pixel-art and animation workbench in one HTML file.** Draw sprites, build frame-by-frame animations, or start from an editable procedural recipe. Your artwork stays in your browser. No installation, account, external library or API key is required.
+**A pixel-art and animation workbench in one HTML file.** Draw a sprite, animate a pose, or open a supported animation and edit its frames. Everything runs locally in the browser. No account, external library, API key or build step is required.
 
-[Open the editor](https://generalgroovy.web.app/play/sprites/) · [User guide](docs/GUIDE.md) · [Development & tests](docs/DEVELOPMENT.md)
+[Open the editor](https://generalgroovy.web.app/play/sprites/) · [User guide](docs/GUIDE.md) · [Learn and rebuild](LEARNING.md) · [Development](docs/DEVELOPMENT.md) · [Verification](docs/TESTING.md)
 
-## Make your first animation
+## Try a 30-second edit
 
-1. Edit the crystal example, choose **New** for a blank canvas, or use **Generate** for a recipe.
-2. Pick a color and draw. **Duplicate frame**, change the pose, then press **Space** to preview.
-3. **Save** downloads an editable project. **Export** makes finished artwork. Keep both.
+1. Open the crystal example. Select frame 2, change **Hold** to 300 ms, and press **Space**.
+2. Pause and choose **Clips** beside Loop. Name frames 2–5 **Float**. Press **Space** to preview just those poses.
+3. Choose **Export → Animated PNG** and check **Frames**. Select Float or the whole timeline. The preview shows the size and duration.
+4. Choose **Save** for a separate, editable project including layers, clips and timings.
 
-**Find an action** (`Ctrl/Cmd+K`) searches tools, panels, timing, imports and exports. The **?** help button explains the workflow and shortcuts inside the editor. On narrow screens, use **Panels** for colors, layers and generators.
+**Ctrl/Cmd+K** searches tools, panels, timing and export commands. **?** opens help. On a narrow screen, tap the foreground color to open Paint or use **Panels**. Select a frame outside a clip to return to the full timeline.
 
-## Architecture and design
+## Workbench
 
-The editor keeps the artwork separate from the canvas used to display it. All three stages live in [index.html](index.html), so a downloaded copy can run without a build step.
-
-| Stage | What happens |
+| Area | What you can do |
 | --- | --- |
-| Edit | `blankFrame()` allocates an RGBA pixel buffer for each layer ID. `cel()` selects the buffer for one frame and layer. A drawing tool can change those pixels while leaving the other frames intact. |
-| Preview | `composite()` blends visible layers into a canvas and caches it by frame and revision. `invalidate()` advances the revision and requests a redraw after an edit. |
-| Save or export | `serializeProject()` encodes the separate buffers for later editing. `scaledComposite()` produces the flattened pixels used by image and animation exports. |
+| Canvas and tools | Draw mirrored strokes, sample, fill, select, move, use shapes, zoom and compare checker, dark or paper surfaces. Rulers and onion skin stay out of exports. |
+| Motion | Duplicate and reorder frames, set individual holds, name overlapping clips and preview Loop, Ping-pong or Once. Amber marks the editing frame and blue marks playback. |
+| Paint | Edit colors, palettes, layer order, visibility, opacity and blending. Layer settings apply across frames. |
+| Generate | Start from six seeded, reproducible recipes. Each produces editable pixel layers. |
+| Adjust | Transform pixels, change colors, resize or build a motion loop from one pose. |
 
-Layer settings are shared across frames, so changing a layer’s visibility affects the entire animation. Undo uses project snapshots to cover both pixel edits and structural changes. Copying pixel buffers costs memory, which is why `trimHistory()` checks both snapshot count and byte usage.
+## Keep the right file
 
-[Editor guide](docs/GUIDE.md) · [Regression tests](tests/regression.py)
-
-## What is where?
-
-| Area | Use it for |
+| Output | Use |
 | --- | --- |
-| Tool rail | Drawing, erasing, filling, sampling, shapes, selection and movement. |
-| Canvas | Pixel editing, zoom, grid, onion skin and coordinate rulers. Checker / Dark / Paper surfaces are view-only. |
-| Motion strip | Frames, per-frame holds, playback, duplication and reordering. Hold bars compare each duration with the longest frame. |
-| Paint | Colors, palettes and layers. Layer visibility, opacity and order apply across all frames. |
-| Generate | Six seeded, editable sprite recipes. This is procedural generation, not AI. |
-| Adjust | Transforms, color changes, canvas resizing and motion loops from a pose. |
+| **Save** · `.spriteforge.json` | Resume editing with separate layers, frames, clips, palette and timing. |
+| PNG | One visible frame, enlarged with nearest-neighbor sampling if requested. |
+| APNG or GIF | One clip or the entire animation. APNG keeps partial transparency. GIF trades color fidelity for compatibility. |
+| Sprite sheet + JSON | Game atlas with frame rectangles, holds, playback order and clip tags. |
+| PNG frames + JSON | A sequence of individual images with timing and tags. |
 
-**Amber marks editing selections; blue marks playback.** Focus mode gives the canvas more room without hiding the timeline or tools.
+**Open** reads projects, still images and sprite sheets. Browsers with a compatible native decoder can also import animated GIF, APNG or WebP as a single editable layer with frame holds. When decoding is unavailable the editor retains the still and sheet options.
 
-## Choose an export
+Browser recovery is local to the current origin and may be cleared. If two tabs edit the same recovery slot, **Review recovery** lets you save your copy before resolving the conflict. Keep downloaded backups.
 
-**PNG** for one sprite. **GIF** for convenient sharing. **APNG** for full-color animation with partial transparency. **Sprite sheet + JSON** for games. **PNG frames + timing JSON** for another editor.
+## Run or study
 
-**Browser recovery is not a backup.** Download project files regularly; storage is browser- and site-specific and may be cleared. Use one editing tab per site.
+Open [index.html](index.html) directly or run `python -m http.server 8000 --bind 127.0.0.1` from this folder. Visit [localhost](http://127.0.0.1:8000/). The public copy is hosted on the portfolio's Firebase site. This repository's verification workflow runs tests only.
 
-## Run or publish
+Canvases support 1–256 pixels per side, up to 128 frames, 16 layers and 64 clips. Frames and layers share 16 MiB of raw pixel storage. [Interchange limits and troubleshooting](docs/GUIDE.md#troubleshooting-and-limits)
 
-Open `index.html` directly, or serve this folder with `python -m http.server 8000`. No build command is needed.
-
-To publish a separate copy on GitHub Pages, enable **Settings → Pages → Deploy from a branch → main → /(root)** in this repository. Keep `.nojekyll` in the root. Deployment settings are separate from the editor code.
-
-Canvas sizes are **1–256 pixels per side**, with a **16 MB raw-pixel budget**, up to **128 frames** and **16 layers**. Animated image imports become one still; use a sprite sheet or saved project for a timeline. [Details and troubleshooting](docs/GUIDE.md#troubleshooting-and-limits).
-
-## Verification
-
-Version **1.1.0**: **61 core checks + 32 workbench checks passed** in Chromium using embedded HTML rendering, including export decoding and 320–1920 px layouts. Real-origin recovery, live Pages deployment, Firefox, Safari and physical touch hardware were not verified by these runs. See the [test report](docs/TESTING.md) for exact scope and reproduction commands.
+For the architecture, start with [one stroke and one animation](LEARNING.md). For version **1.2.0**, see the [browser and performance report](docs/TESTING.md).
